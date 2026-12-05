@@ -13,9 +13,11 @@ namespace SoftwareReleaseVersion.Pages
 
         [BindProperty]
         public Release Release { get; set; } = new();
+        [BindProperty]
+        public Release EditRelease { get; set; } = new();
         public List<Release> Releases { get; set; } = new();
         [BindProperty(SupportsGet = true)]
-        public string? SearchTerm { get; set; }
+        public string? SearchTerm { get; set; } 
 
         [BindProperty(SupportsGet = true)]
         public string? SearchHistory { get; set; }
@@ -25,6 +27,18 @@ namespace SoftwareReleaseVersion.Pages
         public ReleaseModel(AppDbContext context)
         {
             _context = context;
+        }
+
+        private void RecordHistory(Release release){
+            _context.ReleaseHistories.Add(new ReleaseHistory
+            {
+                ReleaseId = release.Id,
+                Version = release.Version,
+                Description = release.Description,
+                Status = release.Status,
+                ReleaseDate = release.ReleaseDate,
+                ChangedAt = DateTime.Now
+            });
         }
 
         //Create
@@ -38,7 +52,7 @@ namespace SoftwareReleaseVersion.Pages
             return RedirectToPage("/Release");
         }
         //Read
-        public async Task OnGetAsync()
+        public async Task LoadReleasesAsync()
         {
             IQueryable<Release> query = _context.Releases;
 
@@ -49,6 +63,10 @@ namespace SoftwareReleaseVersion.Pages
                 );
             }
             Releases = await query.ToListAsync();
+        }
+        public async Task OnGetAsync()
+        {
+            await LoadReleasesAsync();
         }
         public async Task<IActionResult> OnGetHistoryAsync(int id) {
 
@@ -76,8 +94,48 @@ namespace SoftwareReleaseVersion.Pages
             return Page();
         }
 
-        
+        public async Task<IActionResult> OnGetEditAsync(int id) {
+            var release = await _context.Releases.FindAsync(id);
+
+            if (release == null)
+                return NotFound();
+
+            EditRelease = release;
+            await LoadReleasesAsync();
+            return Page();
+        }
+
+
         //Update
+
+        public async Task<IActionResult> OnPostEditAsync(int id) {
+            ModelState.Remove("Release");
+            if (!ModelState.IsValid){ 
+              await LoadReleasesAsync(); 
+              return Page(); 
+            }
+           
+            var existingRelease = await _context.Releases.FindAsync(id);
+            if (existingRelease == null)
+                return NotFound();
+
+            bool hasChanges =
+                existingRelease.Version != EditRelease.Version ||
+                existingRelease.Description != EditRelease.Description ||
+                existingRelease.ReleaseDate != EditRelease.ReleaseDate;
+
+            if(hasChanges)
+            {
+                RecordHistory(existingRelease);
+                existingRelease.Version = EditRelease.Version;
+                existingRelease.Description = EditRelease.Description;
+                existingRelease.ReleaseDate = EditRelease.ReleaseDate;
+                await _context.SaveChangesAsync();
+
+            }
+
+            return RedirectToPage("/Release");
+        }
         public async Task<IActionResult> OnPostUpdateStatusAsync(int id, string status)
         {
             var release = await _context.Releases.FindAsync(id);

@@ -21,6 +21,31 @@
             <button type="submit">Register Release</button>
         </form>
 </section>
+    @if (Model.EditRelease.Id != 0)
+    {
+        <section class="panel">
+            <h2>Edit Release</h2>
+
+            <form method="post" asp-page-handler="Edit">
+
+                <input type="hidden" name="id"
+                       value="@Model.EditRelease.Id" />
+
+                <input asp-for="EditRelease.Version"
+                       placeholder="Release version" />
+
+                <textarea asp-for="EditRelease.Description"
+                          placeholder="Release description"></textarea>
+
+                <input asp-for="EditRelease.ReleaseDate"
+                       type="date" />
+
+                <button type="submit">Save Changes</button>
+
+                <a asp-page="/Release">Cancel</a>
+            </form>
+        </section>
+    }
 
 <section class="panel">
     <h2>Registered Release</h2>
@@ -43,6 +68,7 @@
                     <th>Update Status</th>
                     <th>Delete</th>
                     <th>History</th>
+                    <th>Edit</th>
                  </tr>
          </thead>
          <tbody>
@@ -85,6 +111,11 @@
                        <a asp-page-handler="History" asp-route-id="@release.Id">
                            View History
                        </a>
+                     </td>
+                     <td>
+                         <a asp-page-handler="Edit" asp-route-id="@release.Id">
+                             Edit
+                         </a>
                      </td>
                 </tr>
                 }
