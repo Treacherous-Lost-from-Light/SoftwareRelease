@@ -52,14 +52,23 @@
                     <td>@release.Version</td>
                     <td>@release.Description</td>
                     <td>@release.Status</td>
-                    <td>@release.ReleaseDate</td>
+                    <td>@release.ReleaseDate.ToString("MMM dd, yyyy")</td>
                     <td>
                        <form method="post">
                            <input type="hidden" name="id" value="@release.Id" />
                            <select name="status">
-                                <option value="In Development">In Development</option>
-                                <option value="Testing">Testing</option>
-                                <option value="Released">Released</option>
+                                <option value="In Development"
+                                    selected="@(release.Status == "In Development")">
+                                    In Development
+                                </option>
+                                <option value="Testing"
+                                     selected="@(release.Status == "Testing")">
+                                     Testing
+                                 </option>
+                                <option value="Released"
+                                     selected="@(release.Status == "Released")">
+                                     Released
+                                </option>
                            </select>
                            <button type="submit" asp-page-handler="UpdateStatus"
                            class="update-button">Update</button>

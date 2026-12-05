@@ -30,7 +30,8 @@ namespace SoftwareReleaseVersion.Pages
         //Create
         public async Task<IActionResult> OnPostAsync() {
             if (!ModelState.IsValid)
-                return Page();
+            return RedirectToPage("/Release");
+
             _context.Releases.Add(Release);
 
             await _context.SaveChangesAsync();  
@@ -72,7 +73,6 @@ namespace SoftwareReleaseVersion.Pages
             }
 
             ReleaseHistories = await query.ToListAsync();
-
             return Page();
         }
 
@@ -85,7 +85,8 @@ namespace SoftwareReleaseVersion.Pages
             if (release == null)
                 return NotFound();
             else if (release.Status == status)
-                return NotFound();
+            return RedirectToPage("/Release");
+
 
             _context.ReleaseHistories.Add(new ReleaseHistory{
                 ReleaseId = release.Id, 
