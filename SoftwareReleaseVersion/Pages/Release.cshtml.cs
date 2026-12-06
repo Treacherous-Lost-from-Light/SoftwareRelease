@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using SoftwareReleaseVersion.Data;
 using SoftwareReleaseVersion.Models;
+using SoftwareReleaseVersion.ViewModels;
 
 namespace SoftwareReleaseVersion.Pages
 {
@@ -12,9 +13,8 @@ namespace SoftwareReleaseVersion.Pages
         private readonly AppDbContext _context;
 
         [BindProperty]
-        public Release Release { get; set; } = new();
-        [BindProperty]
-        public Release EditRelease { get; set; } = new();
+        public ReleaseInputModels Input { get; set; } = new();
+        public int? EditingReleaseId { get; set; }
         public List<Release> Releases { get; set; } = new();
         [BindProperty(SupportsGet = true)]
         public string? SearchTerm { get; set; } 
@@ -43,10 +43,18 @@ namespace SoftwareReleaseVersion.Pages
 
         //Create
         public async Task<IActionResult> OnPostAsync() {
-            if (!ModelState.IsValid)
-            return RedirectToPage("/Release");
+            if (!ModelState.IsValid){
+                await LoadReleasesAsync();
+                return Page();
+            }
 
-            _context.Releases.Add(Release);
+            var release = new Release{
+                Version = Input.Version,
+                Description = Input.Description,
+                ReleaseDate = Input.ReleaseDate,
+            };
+
+            _context.Releases.Add(release);
 
             await _context.SaveChangesAsync();  
             return RedirectToPage("/Release");
@@ -100,7 +108,15 @@ namespace SoftwareReleaseVersion.Pages
             if (release == null)
                 return NotFound();
 
-            EditRelease = release;
+            Input = new ReleaseInputModels
+            {
+                Version = release.Version,
+                Description = release.Description,
+                ReleaseDate = release.ReleaseDate
+            };
+
+            EditingReleaseId = id;
+
             await LoadReleasesAsync();
             return Page();
         }
@@ -109,7 +125,7 @@ namespace SoftwareReleaseVersion.Pages
         //Update
 
         public async Task<IActionResult> OnPostEditAsync(int id) {
-            ModelState.Remove("Release");
+          
             if (!ModelState.IsValid){ 
               await LoadReleasesAsync(); 
               return Page(); 
@@ -120,16 +136,16 @@ namespace SoftwareReleaseVersion.Pages
                 return NotFound();
 
             bool hasChanges =
-                existingRelease.Version != EditRelease.Version ||
-                existingRelease.Description != EditRelease.Description ||
-                existingRelease.ReleaseDate != EditRelease.ReleaseDate;
+                existingRelease.Version != Input.Version ||
+                existingRelease.Description != Input.Description ||
+                existingRelease.ReleaseDate != Input.ReleaseDate;
 
             if(hasChanges)
             {
                 RecordHistory(existingRelease);
-                existingRelease.Version = EditRelease.Version;
-                existingRelease.Description = EditRelease.Description;
-                existingRelease.ReleaseDate = EditRelease.ReleaseDate;
+                existingRelease.Version = Input.Version;
+                existingRelease.Description = Input.Description;
+                existingRelease.ReleaseDate = Input.ReleaseDate;
                 await _context.SaveChangesAsync();
 
             }

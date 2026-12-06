@@ -15,8 +15,6 @@ namespace SoftwareReleaseVersion.Models
             public DateTime ReleaseDate { get; set; } = DateTime.Today;
             
             public List<ReleaseHistory> ReleaseHistories { get; set; } = new();
-        private void RecordHistory(Release release) {
-                    
-        }
+  
     }
     }

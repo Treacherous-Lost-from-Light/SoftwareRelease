@@ -9,19 +9,22 @@
     <p class="release-subtitle"> Henlo.</p>
 </div>
 
-<section class="panel">
-    <h2>Register New Release</h2>
-        <form method="post" class="release-form">
-            <input type="text" placeholder="Enter release version" 
-                asp-for="Release.Version" />
+    @if (Model.EditingReleaseId == null)
+    {
+        <section class="panel">
+            <h2>Register New Release</h2>
+            <form method="post" class="release-form">
+                <input type="text" placeholder="Enter release version" 
+                asp-for="Input.Version" />
 
-            <textarea placeholder="Enter release description" 
-                asp-for="Release.Description"></textarea>
+                <textarea placeholder="Enter release description" 
+                asp-for="Input.Description"></textarea>
 
-            <button type="submit">Register Release</button>
-        </form>
-</section>
-    @if (Model.EditRelease.Id != 0)
+                <button type="submit">Register Release</button>
+            </form>
+        </section>
+    }
+    @if (Model.EditingReleaseId != null)
     {
         <section class="panel">
             <h2>Edit Release</h2>
@@ -29,15 +32,15 @@
             <form method="post" asp-page-handler="Edit">
 
                 <input type="hidden" name="id"
-                       value="@Model.EditRelease.Id" />
+                       value="@Model.EditingReleaseId" />
 
-                <input asp-for="EditRelease.Version"
+                <input asp-for="Input.Version"
                        placeholder="Release version" />
 
-                <textarea asp-for="EditRelease.Description"
+                <textarea asp-for="Input.Description"
                           placeholder="Release description"></textarea>
 
-                <input asp-for="EditRelease.ReleaseDate"
+                <input asp-for="Input.ReleaseDate"
                        type="date" />
 
                 <button type="submit">Save Changes</button>
@@ -146,6 +149,7 @@
                <th>Description</th>
                <th>Status</th>
                <th>Release Date</th>
+               <th>Updated At</th>
             </tr>
            </thead>
            <tbody>
@@ -156,6 +160,7 @@
                  <td>@rh.Description</td>
                  <td>@rh.Status</td>
                  <td>@rh.ReleaseDate.ToString("MMM dd, yyyy")</td>
+                 <td>@rh.ChangedAt.ToString("MMM dd, yyyy")</td>
               </tr>
             }
            </tbody>
