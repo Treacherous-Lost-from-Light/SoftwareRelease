@@ -68,7 +68,6 @@
                     <th>Description</th>
                     <th>Status</th>
                     <th>Release Date</th>
-                    <th>Update Status</th>
                     <th>Delete</th>
                     <th>History</th>
                     <th>Edit</th>
@@ -81,28 +80,7 @@
                     <td>@release.Version</td>
                     <td>@release.Description</td>
                     <td>@release.Status</td>
-                    <td>@release.ReleaseDate.ToString("MMM dd, yyyy")</td>
-                    <td>
-                       <form method="post">
-                           <input type="hidden" name="id" value="@release.Id" />
-                           <select name="status">
-                                <option value="In Development"
-                                    selected="@(release.Status == "In Development")">
-                                    In Development
-                                </option>
-                                <option value="Testing"
-                                     selected="@(release.Status == "Testing")">
-                                     Testing
-                                 </option>
-                                <option value="Released"
-                                     selected="@(release.Status == "Released")">
-                                     Released
-                                </option>
-                           </select>
-                           <button type="submit" asp-page-handler="UpdateStatus"
-                           class="update-button">Update</button>
-                       </form>
-                     </td>
+                    <td>@release.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
                      <td>
                        <form method="post">
                          <input type="hidden" name="id" value="@release.Id" />
@@ -161,8 +139,8 @@
                  <td>@rh.Version</td>
                  <td>@rh.Description</td>
                  <td>@rh.Status</td>
-                 <td>@rh.ReleaseDate.ToString("MMM dd, yyyy")</td>
-                 <td>@rh.ChangedAt.ToString("MMM dd, yyyy")</td>
+                 <td>@rh.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                 <td>@rh.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")</td>
               </tr>
             }
            </tbody>

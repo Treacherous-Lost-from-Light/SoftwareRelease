@@ -1,0 +1,38 @@
+﻿@page
+@model SoftwareReleaseVersion.Pages.ApprovalModel
+
+<h1>Release Approval</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Version</th>
+            <th>Description</th>
+            <th>Release Date</th>
+            <th>Approval Status</th>
+            <th>Approval Date</th>
+            <th>Deployment Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var release in Model.Releases)
+        {
+            <tr>
+                <td>@release.Version</td>
+                <td>@release.Description</td>
+                <td>@release.ReleaseDate.ToShortDateString()</td>
+                <td>@release.ApprovalStatus</td>
+                <td>
+                    @(release.ApprovalDate?.ToString("MM-dd-yyyy hh:mm tt") ?? "Not yet reviewed")
+                </td>
+                <td>@release.DeploymentStatus</td>
+                <td>
+                    <form method="post" asp-page-handler="Approve" asp-route-id="@release.Id">
+                        <button type="submit" class="btn btn-primary">Approve</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

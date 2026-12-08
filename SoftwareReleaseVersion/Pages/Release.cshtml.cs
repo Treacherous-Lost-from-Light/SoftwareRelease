@@ -29,7 +29,7 @@ namespace SoftwareReleaseVersion.Pages
             _context = context;
         }
 
-        private void RecordHistory(Release release){
+        public void RecordHistory(Release release){
             _context.ReleaseHistories.Add(new ReleaseHistory
             {
                 ReleaseId = release.Id,

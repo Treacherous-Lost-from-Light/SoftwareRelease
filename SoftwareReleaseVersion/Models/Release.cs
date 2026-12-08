@@ -13,8 +13,14 @@ namespace SoftwareReleaseVersion.Models
             public string Status { get; set; } = "In Development";
 
             public DateTime ReleaseDate { get; set; } = DateTime.Today;
-            
-            public List<ReleaseHistory> ReleaseHistories { get; set; } = new();
+
+            //For approval
+            public string ApprovalStatus { get; set; } = "Pending";
+            public DateTime? ApprovalDate { get; set; }
+            public string DeploymentStatus { get; set; } = "Not Deployed";
+            public string DeployedBy { get; set; } = string.Empty;
+
+        public List<ReleaseHistory> ReleaseHistories { get; set; } = new();
   
     }
     }
