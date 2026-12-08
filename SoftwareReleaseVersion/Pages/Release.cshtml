@@ -134,6 +134,8 @@
 
        <form method="get" class="search-form"
         asp-page-handler="History">
+            
+          <input type="hidden" name="handler" value="History" />
           <input type="hidden" name="id" value="@Model.SelectedReleaseId" />
           <input type="text" placeholder="Search history..." asp-for="SearchHistory" />
           <button type="submit">Search</button>
