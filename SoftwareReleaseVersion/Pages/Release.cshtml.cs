@@ -37,7 +37,10 @@ namespace SoftwareReleaseVersion.Pages
                 Description = release.Description,
                 Status = release.Status,
                 ReleaseDate = release.ReleaseDate,
-                ChangedAt = DateTime.Now
+                ChangedAt = DateTime.Now,
+                ApprovalStatus = release.ApprovalStatus,
+                ApprovalDate = release.ApprovalDate,
+                DeploymentStatus = release.DeploymentStatus
             });
         }
 
@@ -52,6 +55,7 @@ namespace SoftwareReleaseVersion.Pages
                 Version = Input.Version,
                 Description = Input.Description,
                 ReleaseDate = Input.ReleaseDate,
+               
             };
 
             _context.Releases.Add(release);

@@ -68,6 +68,8 @@
                     <th>Description</th>
                     <th>Status</th>
                     <th>Release Date</th>
+                    <th>Approved</th>
+                    <th>Deployment Status</th>
                     <th>Delete</th>
                     <th>History</th>
                     <th>Edit</th>
@@ -81,6 +83,8 @@
                     <td>@release.Description</td>
                     <td>@release.Status</td>
                     <td>@release.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                    <td>@release.ApprovalStatus</td>
+                    <td>@release.DeploymentStatus</td>
                      <td>
                        <form method="post">
                          <input type="hidden" name="id" value="@release.Id" />
@@ -129,6 +133,8 @@
                <th>Description</th>
                <th>Status</th>
                <th>Release Date</th>
+               <th>Approval Status</th>
+               <th>deployment Status</th>
                <th>Updated At</th>
             </tr>
            </thead>
@@ -140,6 +146,8 @@
                  <td>@rh.Description</td>
                  <td>@rh.Status</td>
                  <td>@rh.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
+                 <td>@rh.ApprovalStatus</td>
+                 <td>@rh.DeploymentStatus</td>
                  <td>@rh.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")</td>
               </tr>
             }

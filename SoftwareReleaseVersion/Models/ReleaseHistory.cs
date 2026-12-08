@@ -10,5 +10,8 @@
         public DateTime ReleaseDate { get; set; } = DateTime.Today;
         public DateTime ChangedAt { get; set; } = DateTime.Now;
         public Release Release { get; set; } = null!;
+        public string ApprovalStatus { get; set; } = "Pending";
+        public DateTime? ApprovalDate { get; set; }
+        public string DeploymentStatus { get; set; } = "Not Deployed";
     }
 }

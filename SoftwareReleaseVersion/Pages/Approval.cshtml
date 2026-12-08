@@ -28,9 +28,24 @@
                 </td>
                 <td>@release.DeploymentStatus</td>
                 <td>
-                    <form method="post" asp-page-handler="Approve" asp-route-id="@release.Id">
+                    <form method="post" asp-page-handler="Approve" 
+                    asp-route-id="@release.Id" >
                         <button type="submit" class="btn btn-primary">Approve</button>
                     </form>
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="Reject" 
+                    asp-route-id="@release.Id" >
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </form>
+                </td>
+                <td>
+                    @if(release.ApprovalStatus == "Approved"){
+                       <form method="post" asp-page-handler="Deploy" 
+                       asp-route-id="@release.Id">
+                           <button type="submit" class="btn btn-success">Deploy</button>
+                       </form>
+                    }
                 </td>
             </tr>
         }
