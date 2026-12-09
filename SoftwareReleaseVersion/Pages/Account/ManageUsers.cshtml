@@ -1,0 +1,38 @@
+﻿@page
+@model SoftwareReleaseVersion.Pages.Account.ManageUsersModel
+
+<h2>Account Management</h2>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <p style="color:green">@Model.SuccessMessage</p>
+}
+
+<div asp-validation-summary="All" style="color:red"></div>
+
+<form method="post" asp-page-handler="Create">
+
+    <div>
+        <label>Email</label>
+        <input asp-for="Email" type="email" required />
+    </div>
+
+    <div>
+        <label>Password</label>
+        <input asp-for="Password" type="password" required />
+    </div>
+
+    <div>
+        <label>Role</label>
+        <select asp-for="SelectedRole" required>
+            <option value="">Select a role</option>
+
+            @foreach (var role in Model.Roles){
+                <option value="@role">@role</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit">Create Account</button>
+
+</form>
