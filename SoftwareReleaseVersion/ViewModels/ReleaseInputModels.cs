@@ -8,5 +8,7 @@ namespace SoftwareReleaseVersion.ViewModels
         [Required]
         public string Description { get; set; } = string.Empty;
         public DateTime ReleaseDate { get; set; } = DateTime.Now;
+        [Required]
+        public string Status { get; set; } = "Pending";
     }
 }

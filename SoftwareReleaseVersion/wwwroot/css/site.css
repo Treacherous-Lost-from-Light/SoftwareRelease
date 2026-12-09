@@ -1,89 +1,149 @@
+
+/* =================================
+   CHARCOAL + MINT THEME
+================================= */
+
+:root {
+    --bg: #171A21;
+    --surface: #222731;
+    --surface-hover: #292F3A;
+    --border: #303744;
+    --text: #E6EAF0;
+    --muted: #9AA5B5;
+    --accent: #83DCC0;
+    --accent-hover: #A0EBD3;
+    --accent-dark: #193D35;
+    --danger: #F07878;
+    --danger-hover: #E45D5D;
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    margin-bottom: 60px;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* =================================
+   NAVIGATION
+================================= */
+
+.navbar {
+    background-color: var(--surface) !important;
+    border-bottom: 1px solid var(--border) !important;
+    padding: 14px 0;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.navbar-brand {
+    color: var(--accent) !important;
+    font-weight: 700;
+    letter-spacing: 0.3px;
 }
 
-
-
-/* Release Management Page */
-
-body {
-    background-color: #f4f6fa;
-    color: #1e293b;
+.navbar .nav-link {
+    color: var(--muted) !important;
+    transition: color 0.2s;
 }
 
-/* Main layout */
+    .navbar .nav-link:hover {
+        color: var(--accent) !important;
+    }
+
+.navbar-toggler {
+    border-color: var(--border);
+}
+
+.navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+    background-color: var(--surface);
+    border-color: var(--border) !important;
+}
+
+    footer,
+    footer a {
+        color: var(--muted) !important;
+    }
+
+        footer a:hover {
+            color: var(--accent) !important;
+        }
+
+/* =================================
+   RELEASE MANAGEMENT PAGE
+================================= */
+
 .release-page {
-    max-width: 1200px;
+    max-width: 1250px;
     margin: 40px auto;
     padding: 0 24px;
 }
 
 .release-header {
-    margin-bottom: 28px;
+    margin-bottom: 32px;
 }
 
     .release-header h1 {
         font-size: 2rem;
         font-weight: 700;
-        color: #172554;
-        margin-bottom: 6px;
+        color: var(--text);
+        margin-bottom: 8px;
     }
 
 .release-subtitle {
-    color: #64748b;
+    color: var(--muted);
     margin: 0;
 }
 
-/* Panels */
-.panel {
-    background: #ffffff;
-    padding: 24px;
+/* =================================
+   PANELS
+================================= */
+
+.panel,
+.history-panel {
+    background-color: var(--surface);
+    padding: 26px;
     margin-bottom: 24px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-    .panel h2 {
-        font-size: 1.35rem;
+    .panel h2,
+    .history-panel h2 {
+        font-size: 1.3rem;
         font-weight: 650;
-        color: #1e293b;
-        margin-bottom: 20px;
+        color: var(--text);
+        margin-bottom: 22px;
     }
 
 .history-panel {
-    border-left: 4px solid #64748b;
+    border-left: 3px solid var(--accent);
 }
 
-/* Registration form */
+/* =================================
+   FORMS
+================================= */
+
 .release-form {
     display: flex;
     align-items: center;
@@ -93,12 +153,22 @@ body {
 
     .release-form input,
     .release-form textarea,
-    .search-form input {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 10px 12px;
+    .search-form input,
+    .release-page input,
+    .release-page textarea,
+    .release-page select {
+        background-color: #191E27;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 11px 13px;
         font-size: 0.95rem;
-        background: #fff;
+    }
+
+    .release-form input,
+    .release-form textarea,
+    .search-form input {
+        transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .release-form input {
@@ -111,69 +181,94 @@ body {
         resize: vertical;
     }
 
-/* Search */
+.release-page input::placeholder,
+.release-page textarea::placeholder {
+    color: #778293;
+}
+
+.release-page input:focus,
+.release-page textarea:focus,
+.release-page select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(131, 220, 192, 0.12);
+}
+
+/* =================================
+   SEARCH
+================================= */
+
 .search-form {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
     .search-form input {
         width: 280px;
     }
 
-/* Buttons */
+    .search-form a {
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+        .search-form a:hover {
+            color: var(--accent);
+        }
+
+/* =================================
+   BUTTONS
+================================= */
+
 .release-page button {
     border: none;
-    border-radius: 6px;
-    padding: 9px 15px;
+    border-radius: 7px;
+    padding: 10px 16px;
     font-size: 0.9rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.15s;
 }
+
+    .release-page button:hover {
+        transform: translateY(-1px);
+    }
 
 .release-form button,
 .search-form button {
-    background-color: #1d4ed8;
-    color: white;
+    background-color: var(--accent);
+    color: #17231F;
 }
 
     .release-form button:hover,
     .search-form button:hover {
-        background-color: #1e40af;
+        background-color: var(--accent-hover);
     }
 
 .update-button {
-    background-color: #2563eb;
-    color: white;
+    background-color: var(--accent);
+    color: #17231F;
 }
 
     .update-button:hover {
-        background-color: #1d4ed8;
+        background-color: var(--accent-hover);
     }
 
 .delete-button {
-    background-color: #dc2626;
-    color: white;
+    background-color: var(--danger);
+    color: #241414;
 }
 
     .delete-button:hover {
-        background-color: #b91c1c;
+        background-color: var(--danger-hover);
     }
 
-.search-form a {
-    color: #64748b;
-    text-decoration: none;
-}
+/* =================================
+   TABLES
+================================= */
 
-    .search-form a:hover {
-        color: #1d4ed8;
-        text-decoration: underline;
-    }
-
-/* Tables */
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -186,30 +281,33 @@ body {
 }
 
     .release-table th {
-        background-color: #f1f5f9;
-        color: #334155;
+        background-color: #191E27;
+        color: var(--accent);
         font-weight: 600;
         text-align: left;
-        padding: 13px 14px;
+        padding: 15px 14px;
         white-space: nowrap;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--border);
     }
 
     .release-table td {
-        padding: 13px 14px;
-        border-bottom: 1px solid #e2e8f0;
+        color: var(--text);
+        padding: 15px 14px;
+        border-bottom: 1px solid var(--border);
         vertical-align: middle;
     }
 
-    .release-table tbody tr:hover {
-        background-color: #f8fafc;
+    .release-table tbody tr {
+        transition: background-color 0.2s;
     }
+
+        .release-table tbody tr:hover {
+            background-color: var(--surface-hover);
+        }
 
     .release-table select {
         padding: 8px;
-        border: 1px solid #cbd5e1;
         border-radius: 6px;
-        background: white;
     }
 
     .release-table form {
@@ -217,16 +315,30 @@ body {
     }
 
     .release-table a {
-        color: #2563eb;
+        color: var(--accent);
         text-decoration: none;
         font-weight: 500;
     }
 
         .release-table a:hover {
+            color: var(--accent-hover);
             text-decoration: underline;
         }
 
-/* Smaller screens */
+/* =================================
+   FOCUS ACCESSIBILITY
+================================= */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
 @media (max-width: 768px) {
     .release-page {
         padding: 0 16px;
@@ -242,7 +354,160 @@ body {
             width: 100%;
         }
 
-    .search-form input {
-        width: 100%;
+    .search-form {
+        flex-wrap: wrap;
+    }
+
+        .search-form input {
+            width: 100%;
+        }
+
+    .panel,
+    .history-panel {
+        padding: 18px;
     }
 }
+
+/* =================================
+   GLOBAL DARK FORM CONTROLS
+================================= */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+textarea,
+select,
+.form-control,
+.form-select {
+    background-color: #191E27 !important;
+    color: #E6EAF0 !important;
+    border: 1px solid #303744 !important;
+}
+
+    input::placeholder,
+    textarea::placeholder,
+    .form-control::placeholder {
+        color: #778293 !important;
+        opacity: 1;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus,
+    .form-control:focus,
+    .form-select:focus {
+        background-color: #191E27 !important;
+        color: #E6EAF0 !important;
+        border-color: #83DCC0 !important;
+        box-shadow: 0 0 0 3px rgba(131, 220, 192, 0.12) !important;
+    }
+
+/* Date input calendar icon */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+/* Bootstrap autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #E6EAF0 !important;
+    box-shadow: 0 0 0 1000px #191E27 inset !important;
+}
+
+
+/* =================================
+   GLOBAL BUTTONS
+================================= */
+
+button,
+.btn,
+input[type="submit"] {
+    background-color: #83DCC0;
+    color: #17231F;
+    border: 1px solid #83DCC0;
+    border-radius: 7px;
+    padding: 9px 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    button:hover,
+    .btn:hover,
+    input[type="submit"]:hover {
+        background-color: #A0EBD3;
+        border-color: #A0EBD3;
+        color: #17231F;
+        transform: translateY(-1px);
+    }
+
+/* Secondary buttons */
+.btn-secondary {
+    background-color: #303744;
+    border-color: #303744;
+    color: #E6EAF0;
+}
+
+    .btn-secondary:hover {
+        background-color: #414B5A;
+        border-color: #414B5A;
+        color: white;
+    }
+
+/* Danger buttons */
+.delete-button,
+.btn-danger {
+    background-color: #F07878;
+    border-color: #F07878;
+    color: #241414;
+}
+
+    .delete-button:hover,
+    .btn-danger:hover {
+        background-color: #E45D5D;
+        border-color: #E45D5D;
+        color: #241414;
+    }
+
+/* Logout button */
+.navbar button {
+    background: transparent;
+    border: none;
+    color: #9AA5B5;
+    padding: 8px;
+}
+
+    .navbar button:hover {
+        background: transparent;
+        color: #83DCC0;
+        transform: none;
+    }
+
+/* =================================
+   GLOBAL LINKS
+================================= */
+
+a {
+    color: #83DCC0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    a:hover {
+        color: #A0EBD3;
+        text-decoration: underline;
+    }
+
+/* Navbar links */
+.navbar a {
+    color: #9AA5B5;
+}
+
+    .navbar a:hover {
+        color: #83DCC0;
+    }
+
+/* Footer links */
+footer a {
+    color: #83DCC0 !important;
+}
+

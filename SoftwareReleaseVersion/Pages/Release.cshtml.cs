@@ -152,43 +152,22 @@ namespace SoftwareReleaseVersion.Pages
             bool hasChanges =
                 existingRelease.Version != Input.Version ||
                 existingRelease.Description != Input.Description ||
-                existingRelease.ReleaseDate != Input.ReleaseDate;
+                existingRelease.ReleaseDate != Input.ReleaseDate ||
+                existingRelease.Status != Input.Status;
 
-            if(hasChanges)
+            if (hasChanges)
             {
                 RecordHistory(existingRelease);
                 existingRelease.Version = Input.Version;
                 existingRelease.Description = Input.Description;
                 existingRelease.ReleaseDate = Input.ReleaseDate;
+                existingRelease.Status = Input.Status;
+                existingRelease.ApprovalStatus = "Pending";
+                existingRelease.DeploymentStatus = "Not Deployed";
                 await _context.SaveChangesAsync();
 
             }
 
-            return RedirectToPage("/Release");
-        }
-        public async Task<IActionResult> OnPostUpdateStatusAsync(int id, string status)
-        {
-            if (!User.IsInRole("Administrator") &&
-               !User.IsInRole("Developer"))
-                return Forbid();
-            var release = await _context.Releases.FindAsync(id);
-
-            if (release == null)
-                return NotFound();
-            else if (release.Status == status)
-            return RedirectToPage("/Release");
-
-
-            _context.ReleaseHistories.Add(new ReleaseHistory{
-                ReleaseId = release.Id, 
-                Version = release.Version, 
-                Description = release.Description,
-                Status = release.Status,
-                ReleaseDate = release.ReleaseDate});
-
-            release.Status = status;
-            
-            await _context.SaveChangesAsync();
             return RedirectToPage("/Release");
         }
         //Delete

@@ -70,7 +70,7 @@ namespace SoftwareReleaseVersion.Pages
             if (Release == null)
                 return NotFound();
             else if(Release.DeploymentStatus == "Deployed")
-                return RedirectToPage("/Approval");
+               return RedirectToPage("/Approval");
             RecordHistory(Release);
             Release.DeploymentStatus = "Deployed";
             await _context.SaveChangesAsync();

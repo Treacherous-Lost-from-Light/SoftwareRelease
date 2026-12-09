@@ -46,6 +46,14 @@
 
                 <input asp-for="Input.ReleaseDate"
                        type="date" />
+                 <div>
+                    <label asp-for="Input.Status">Release Status</label>
+                    <select asp-for="Input.Status">
+                        <option value="In Development">In Development</option>
+                        <option value="Testing">Testing</option>
+                        <option value="Released">Released</option>
+                    </select>
+                </div> 
 
                 <button type="submit">Save Changes</button>
 
