@@ -1,7 +1,11 @@
-﻿
-@page
+﻿@page
 @model SoftwareReleaseVersion.Pages.ReleaseModel
-@{}
+@{
+    bool canEdit = User.IsInRole("Administrator")
+                || User.IsInRole("Developer");
+
+    bool isAdmin = User.IsInRole("Administrator");
+}
 <main class="release-page">
 
 <div class="release-header">
@@ -9,7 +13,7 @@
     <p class="release-subtitle"> Henlo.</p>
 </div>
 
-    @if (Model.EditingReleaseId == null)
+    @if (Model.EditingReleaseId == null && canEdit)
     {
         <section class="panel">
             <h2>Register New Release</h2>
@@ -24,7 +28,7 @@
             </form>
         </section>
     }
-    @if (Model.EditingReleaseId != null)
+    @if (Model.EditingReleaseId != null && canEdit)
     {
         <section class="panel">
             <h2>Edit Release</h2>
@@ -49,8 +53,7 @@
             </form>
         </section>
     }
-
-<section class="panel">
+    <section class="panel">
     <h2>Registered Release</h2>
 
     <form method="get" class="search-form">
@@ -70,9 +73,13 @@
                     <th>Release Date</th>
                     <th>Approved</th>
                     <th>Deployment Status</th>
-                    <th>Delete</th>
+                    @if(isAdmin){
+                        <th>Delete</th>
+                    }
                     <th>History</th>
-                    <th>Edit</th>
+                    @if(canEdit){
+                        <th>Edit</th>
+                    }
                  </tr>
          </thead>
          <tbody>
@@ -85,6 +92,7 @@
                     <td>@release.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
                     <td>@release.ApprovalStatus</td>
                     <td>@release.DeploymentStatus</td>
+                    @if (isAdmin) {
                      <td>
                        <form method="post">
                          <input type="hidden" name="id" value="@release.Id" />
@@ -92,16 +100,19 @@
                          class="delete-button">Delete</button>
                        </form>
                      </td>
+                       }
                      <td>
-                       <a asp-page-handler="History" asp-route-id="@release.Id">
-                           View History
-                       </a>
+                        <a asp-page-handler="History" asp-route-id="@release.Id">
+                          View History
+                        </a>
                      </td>
-                     <td>
-                         <a asp-page-handler="Edit" asp-route-id="@release.Id">
-                             Edit
+                      @if (canEdit){
+                      <td>
+                        <a asp-page-handler="Edit" asp-route-id="@release.Id">
+                          Edit
                          </a>
-                     </td>
+                      </td>
+                       }
                 </tr>
                 }
           </tbody>
