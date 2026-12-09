@@ -1,7 +1,7 @@
 
-/* =================================
-   CHARCOAL + MINT THEME
-================================= */
+/* =========================================
+   1. THEME & GLOBAL
+========================================= */
 
 :root {
     --bg: #171A21;
@@ -15,12 +15,14 @@
     --accent-dark: #193D35;
     --danger: #F07878;
     --danger-hover: #E45D5D;
+    --input-bg: #191E27;
+    --placeholder: #778293;
 }
 
 html {
-    font-size: 14px;
     position: relative;
     min-height: 100%;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
@@ -30,35 +32,125 @@ html {
 }
 
 body {
-    margin: 0;
-    margin-bottom: 60px;
-    background-color: var(--bg);
+    margin: 0 0 60px;
+    background: var(--bg);
     color: var(--text);
     font-family: "Segoe UI", sans-serif;
 }
 
-/* =================================
-   NAVIGATION
-================================= */
+a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+    a:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+button,
+.btn,
+input[type="submit"] {
+    padding: 9px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    background: var(--accent);
+    color: #17231F;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+    button:hover,
+    .btn:hover,
+    input[type="submit"]:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent-hover);
+        background: var(--accent-hover);
+        color: #17231F;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+/* =========================================
+   2. GLOBAL FORM CONTROLS
+========================================= */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+textarea,
+select,
+.form-control,
+.form-select {
+    border: 1px solid var(--border) !important;
+    border-radius: 7px;
+    background: var(--input-bg) !important;
+    color: var(--text) !important;
+}
+
+    input::placeholder,
+    textarea::placeholder,
+    .form-control::placeholder {
+        color: var(--placeholder) !important;
+        opacity: 1;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus,
+    .form-control:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: var(--accent) !important;
+        background: var(--input-bg) !important;
+        color: var(--text) !important;
+        box-shadow: 0 0 0 3px rgba(131, 220, 192, .12) !important;
+    }
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text) !important;
+    box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+/* =========================================
+   3. NAVIGATION & FOOTER
+========================================= */
 
 .navbar {
-    background-color: var(--surface) !important;
-    border-bottom: 1px solid var(--border) !important;
     padding: 14px 0;
+    border-bottom: 1px solid var(--border) !important;
+    background: var(--surface) !important;
 }
 
 .navbar-brand {
     color: var(--accent) !important;
     font-weight: 700;
-    letter-spacing: 0.3px;
+    letter-spacing: .3px;
 }
 
-.navbar .nav-link {
+.navbar .nav-link,
+.navbar a {
     color: var(--muted) !important;
-    transition: color 0.2s;
+    transition: color .2s ease;
 }
 
-    .navbar .nav-link:hover {
+    .navbar .nav-link:hover,
+    .navbar a:hover {
         color: var(--accent) !important;
     }
 
@@ -70,444 +162,707 @@ body {
     filter: invert(1);
 }
 
-/* =================================
-   FOOTER
-================================= */
-
-footer {
-    background-color: var(--surface);
-    border-color: var(--border) !important;
+.navbar button {
+    padding: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
 }
 
-    footer,
+    .navbar button:hover {
+        transform: none;
+        border-color: transparent;
+        background: transparent;
+        color: var(--accent);
+    }
+
+footer {
+    border-color: var(--border) !important;
+    background: var(--surface);
+    color: var(--muted) !important;
+}
+
     footer a {
-        color: var(--muted) !important;
+        color: var(--accent) !important;
     }
 
         footer a:hover {
-            color: var(--accent) !important;
+            color: var(--accent-hover) !important;
         }
 
-/* =================================
-   RELEASE MANAGEMENT PAGE
-================================= */
+/* =========================================
+   4. SHARED PAGE HEADERS & PANELS
+========================================= */
 
-.release-page {
+.release-page,
+.manage-users-page,
+.approval-page {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 1250px;
+    min-width: 0;
     margin: 40px auto;
     padding: 0 24px;
 }
 
-.release-header {
+.release-header,
+.account-header,
+.approval-header {
     margin-bottom: 32px;
 }
 
-    .release-header h1 {
+    .release-header h1,
+    .account-header h1,
+    .approval-header h1 {
+        margin-bottom: 8px;
+        color: var(--text);
         font-size: 2rem;
         font-weight: 700;
-        color: var(--text);
-        margin-bottom: 8px;
     }
 
-.release-subtitle {
-    color: var(--muted);
-    margin: 0;
-}
-
-/* =================================
-   PANELS
-================================= */
+    .release-subtitle,
+    .account-header p,
+    .approval-header p {
+        margin: 0;
+        color: var(--muted);
+    }
 
 .panel,
-.history-panel {
-    background-color: var(--surface);
-    padding: 26px;
+.history-panel,
+.account-panel {
     margin-bottom: 24px;
+    padding: 26px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
 }
 
     .panel h2,
-    .history-panel h2 {
+    .history-panel h2,
+    .account-panel-header h2 {
+        margin-bottom: 22px;
+        color: var(--text);
         font-size: 1.3rem;
         font-weight: 650;
-        color: var(--text);
-        margin-bottom: 22px;
     }
 
 .history-panel {
     border-left: 3px solid var(--accent);
 }
 
-/* =================================
-   FORMS
-================================= */
+/* =========================================
+   5. RELEASE FORMS & SEARCH
+========================================= */
 
 .release-form {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0;
 }
 
-    .release-form input,
-    .release-form textarea,
-    .search-form input,
-    .release-page input,
-    .release-page textarea,
-    .release-page select {
-        background-color: #191E27;
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+    .form-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-field label,
+    .account-field label {
         color: var(--text);
-        border: 1px solid var(--border);
-        border-radius: 7px;
-        padding: 11px 13px;
-        font-size: 0.95rem;
+        font-size: 14px;
+        font-weight: 600;
     }
 
-    .release-form input,
-    .release-form textarea,
-    .search-form input {
-        transition: border-color 0.2s, box-shadow 0.2s;
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
     }
 
-    .release-form input {
-        width: 220px;
-    }
-
-    .release-form textarea {
-        width: 300px;
-        min-height: 48px;
+    .form-field textarea {
+        min-height: 85px;
         resize: vertical;
     }
 
-.release-page input::placeholder,
-.release-page textarea::placeholder {
-    color: #778293;
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
-.release-page input:focus,
-.release-page textarea:focus,
-.release-page select:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(131, 220, 192, 0.12);
+.cancel-link {
+    color: var(--muted);
+    font-weight: 500;
 }
 
-/* =================================
-   SEARCH
-================================= */
+    .cancel-link:hover {
+        color: var(--accent);
+    }
 
 .search-form {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 22px;
 }
 
     .search-form input {
         width: 280px;
+        padding: 11px 13px;
+        font-size: .95rem;
     }
 
     .search-form a {
         color: var(--muted);
-        text-decoration: none;
     }
 
         .search-form a:hover {
             color: var(--accent);
         }
 
-/* =================================
-   BUTTONS
-================================= */
+/* =========================================
+   6. ADD RELEASE TOGGLE
+========================================= */
 
-.release-page button {
-    border: none;
-    border-radius: 7px;
-    padding: 10px 16px;
-    font-size: 0.9rem;
-    font-weight: 600;
+.add-release-panel {
+    max-width: 100%;
+}
+
+.add-release-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
     cursor: pointer;
-    transition: background-color 0.2s, transform 0.15s;
+    color: var(--accent);
+    font-size: 1.05rem;
+    font-weight: 650;
 }
 
-    .release-page button:hover {
-        transform: translateY(-1px);
+    .add-release-toggle::marker {
+        content: "";
     }
 
-.release-form button,
-.search-form button {
-    background-color: var(--accent);
-    color: #17231F;
+    .add-release-toggle::after {
+        content: "+";
+        color: var(--accent);
+        font-size: 1.5rem;
+    }
+
+.add-release-panel[open] .add-release-toggle::after {
+    content: "−";
 }
 
-    .release-form button:hover,
-    .search-form button:hover {
-        background-color: var(--accent-hover);
-    }
-
-.update-button {
-    background-color: var(--accent);
-    color: #17231F;
+.toggle-hint {
+    margin-right: 14px;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 400;
 }
 
-    .update-button:hover {
-        background-color: var(--accent-hover);
-    }
-
-.delete-button {
-    background-color: var(--danger);
-    color: #241414;
+.add-release-content {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
 }
 
-    .delete-button:hover {
-        background-color: var(--danger-hover);
-    }
-
-/* =================================
-   TABLES
-================================= */
+/* =========================================
+   7. TABLES & STATUS BADGES
+========================================= */
 
 .table-wrapper {
-    width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    width: 100%;
+    max-width: 100%;
 }
 
 .release-table {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 0.92rem;
+    min-width: 850px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .88rem;
 }
 
     .release-table th {
-        background-color: #191E27;
-        color: var(--accent);
-        font-weight: 600;
-        text-align: left;
         padding: 15px 14px;
-        white-space: nowrap;
         border-bottom: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--muted);
+        font-size: .75rem;
+        font-weight: 650;
+        letter-spacing: .5px;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
     }
 
     .release-table td {
-        color: var(--text);
-        padding: 15px 14px;
+        padding: 16px 14px;
         border-bottom: 1px solid var(--border);
+        color: var(--text);
         vertical-align: middle;
     }
 
     .release-table tbody tr {
-        transition: background-color 0.2s;
+        transition: background-color .2s ease;
     }
 
         .release-table tbody tr:hover {
-            background-color: var(--surface-hover);
+            background: var(--surface-hover);
         }
 
-    .release-table select {
-        padding: 8px;
-        border-radius: 6px;
-    }
+        .release-table tbody tr:last-child td {
+            border-bottom: none;
+        }
 
     .release-table form {
         margin: 0;
     }
 
-    .release-table a {
+    .release-table select {
+        padding: 8px;
+    }
+
+.version-label {
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.release-table .description-cell {
+    width: 250px;
+    max-width: 250px;
+}
+
+.release-table .description-text {
+    display: block;
+    max-width: 250px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.date-cell {
+    color: var(--muted) !important;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: var(--border);
+    color: var(--text);
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .status-badge[data-status="In Development"],
+    .status-badge[data-status="Approved"],
+    .status-badge[data-status="Deployed"] {
+        background: rgba(131, 220, 192, .12);
         color: var(--accent);
-        text-decoration: none;
-        font-weight: 500;
     }
 
-        .release-table a:hover {
-            color: var(--accent-hover);
-            text-decoration: underline;
-        }
-
-/* =================================
-   FOCUS ACCESSIBILITY
-================================= */
-
-button:focus-visible,
-a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-/* =================================
-   RESPONSIVE
-================================= */
-
-@media (max-width: 768px) {
-    .release-page {
-        padding: 0 16px;
+    .status-badge[data-status="Testing"],
+    .status-badge[data-status="Pending"] {
+        background: rgba(240, 190, 100, .13);
+        color: #F0BE64;
     }
 
-    .release-form {
-        flex-direction: column;
-        align-items: stretch;
+    .status-badge[data-status="Released"] {
+        background: rgba(100, 180, 240, .13);
+        color: #83BDF0;
     }
 
-        .release-form input,
-        .release-form textarea {
-            width: 100%;
-        }
-
-    .search-form {
-        flex-wrap: wrap;
+    .status-badge[data-status="Rejected"] {
+        background: rgba(240, 120, 120, .13);
+        color: var(--danger);
     }
 
-        .search-form input {
-            width: 100%;
-        }
+/* =========================================
+   8. TABLE ACTIONS & EMPTY STATES
+========================================= */
 
-    .panel,
-    .history-panel {
-        padding: 18px;
-    }
-}
-
-/* =================================
-   GLOBAL DARK FORM CONTROLS
-================================= */
-
-input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
-textarea,
-select,
-.form-control,
-.form-select {
-    background-color: #191E27 !important;
-    color: #E6EAF0 !important;
-    border: 1px solid #303744 !important;
-}
-
-    input::placeholder,
-    textarea::placeholder,
-    .form-control::placeholder {
-        color: #778293 !important;
-        opacity: 1;
-    }
-
-    input:focus,
-    textarea:focus,
-    select:focus,
-    .form-control:focus,
-    .form-select:focus {
-        background-color: #191E27 !important;
-        color: #E6EAF0 !important;
-        border-color: #83DCC0 !important;
-        box-shadow: 0 0 0 3px rgba(131, 220, 192, 0.12) !important;
-    }
-
-/* Date input calendar icon */
-input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-}
-
-/* Bootstrap autofill */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #E6EAF0 !important;
-    box-shadow: 0 0 0 1000px #191E27 inset !important;
-}
-
-
-/* =================================
-   GLOBAL BUTTONS
-================================= */
-
-button,
-.btn,
-input[type="submit"] {
-    background-color: #83DCC0;
-    color: #17231F;
-    border: 1px solid #83DCC0;
-    border-radius: 7px;
-    padding: 9px 16px;
+.table-action {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    font-size: .8rem;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
-    button:hover,
-    .btn:hover,
-    input[type="submit"]:hover {
-        background-color: #A0EBD3;
-        border-color: #A0EBD3;
-        color: #17231F;
-        transform: translateY(-1px);
-    }
-
-/* Secondary buttons */
-.btn-secondary {
-    background-color: #303744;
-    border-color: #303744;
-    color: #E6EAF0;
-}
-
-    .btn-secondary:hover {
-        background-color: #414B5A;
-        border-color: #414B5A;
-        color: white;
-    }
-
-/* Danger buttons */
-.delete-button,
-.btn-danger {
-    background-color: #F07878;
-    border-color: #F07878;
-    color: #241414;
-}
-
-    .delete-button:hover,
-    .btn-danger:hover {
-        background-color: #E45D5D;
-        border-color: #E45D5D;
-        color: #241414;
-    }
-
-/* Logout button */
-.navbar button {
-    background: transparent;
-    border: none;
-    color: #9AA5B5;
-    padding: 8px;
-}
-
-    .navbar button:hover {
-        background: transparent;
-        color: #83DCC0;
+    .table-action:hover {
+        filter: brightness(1.2);
+        text-decoration: none;
         transform: none;
     }
 
-/* =================================
-   GLOBAL LINKS
-================================= */
-
-a {
-    color: #83DCC0;
-    text-decoration: none;
-    transition: color 0.2s ease;
+.history-action {
+    background: rgba(131, 220, 192, .10);
+    color: var(--accent) !important;
 }
 
-    a:hover {
-        color: #A0EBD3;
-        text-decoration: underline;
+.edit-action {
+    background: rgba(100, 180, 240, .12);
+    color: #83BDF0 !important;
+}
+
+.delete-action {
+    border: 0;
+    background: rgba(240, 120, 120, .12);
+    color: var(--danger);
+}
+
+.approve-action {
+    background: rgba(131, 220, 192, .14);
+    color: var(--accent);
+}
+
+.deploy-action {
+    background: rgba(105, 165, 235, .14);
+    color: #8BBEFF;
+}
+
+    .approve-action:hover,
+    .deploy-action:hover {
+        filter: brightness(1.2);
     }
 
-/* Navbar links */
-.navbar a {
-    color: #9AA5B5;
+.empty-releases {
+    padding: 45px 20px;
+    color: var(--muted);
+    text-align: center;
 }
 
-    .navbar a:hover {
-        color: #83DCC0;
+.empty-icon {
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 2rem;
+}
+
+.empty-releases h3 {
+    color: var(--text);
+    font-size: 1.1rem;
+}
+
+.empty-releases p {
+    margin: 0;
+    font-size: .9rem;
+}
+
+/* =========================================
+   9. REGISTERED RELEASES TABLE HEADER
+========================================= */
+
+.releases-panel,
+.approval-panel {
+    overflow: hidden;
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+    .table-heading h2 {
+        margin-bottom: 5px;
     }
 
-/* Footer links */
-footer a {
-    color: #83DCC0 !important;
+    .table-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+.release-count {
+    padding: 6px 12px;
+    border: 1px solid rgba(131, 220, 192, .2);
+    border-radius: 20px;
+    background: rgba(131, 220, 192, .10);
+    color: var(--accent);
+    font-size: .8rem;
+    white-space: nowrap;
 }
 
+.release-search {
+    margin-bottom: 20px;
+}
+
+    .release-search input {
+        max-width: 320px;
+    }
+
+/* =========================================
+   10. ACCOUNT MANAGEMENT
+========================================= */
+
+.account-panel {
+    max-width: 650px;
+}
+
+.account-panel-header {
+    margin-bottom: 26px;
+}
+
+    .account-panel-header h2 {
+        margin-bottom: 6px;
+    }
+
+    .account-panel-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+.account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.account-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .account-field input,
+    .account-field select {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 11px 13px;
+        font-size: .95rem;
+    }
+
+.account-actions {
+    margin-top: 4px;
+}
+
+    .account-actions button {
+        min-width: 150px;
+    }
+
+.account-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border: 1px solid rgba(131, 220, 192, .3);
+    border-radius: 8px;
+    background: rgba(131, 220, 192, .10);
+    color: var(--accent);
+    font-size: .9rem;
+}
+
+.account-validation {
+    margin-bottom: 16px;
+    color: var(--danger);
+    font-size: .9rem;
+}
+
+    .account-validation:empty {
+        display: none;
+    }
+
+    .account-validation ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+/* =========================================
+   11. LOGIN PAGE
+========================================= */
+
+.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 75vh;
+    padding: 40px 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 38px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .25);
+}
+
+.login-header {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+    .login-header h1 {
+        margin-bottom: 8px;
+        color: var(--text);
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .login-header p {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+.login-card .form-group {
+    margin-bottom: 20px;
+}
+
+.login-card label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-weight: 500;
+}
+
+.login-card .form-control {
+    width: 100%;
+    padding: 12px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 18px 0 24px;
+}
+
+    .remember-me label {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+.login-button {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+}
+
+.login-error {
+    margin-bottom: 15px;
+    color: var(--danger);
+    font-size: 14px;
+}
+
+/* =========================================
+   12. APPROVAL PAGE
+========================================= */
+
+.approval-table {
+    min-width: 950px;
+}
+
+.approval-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+    .approval-actions form {
+        margin: 0;
+    }
+
+.action-unavailable {
+    color: var(--danger);
+    font-size: .85rem;
+}
+
+.action-complete {
+    color: var(--accent);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+/* =========================================
+   13. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+    .release-page,
+    .manage-users-page,
+    .approval-page {
+        padding: 0 16px;
+    }
+
+    .panel,
+    .history-panel,
+    .account-panel {
+        padding: 18px;
+    }
+
+    .table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .release-search input {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-field.full-width {
+        grid-column: auto;
+    }
+
+    .release-form {
+        max-width: 100%;
+    }
+
+    .account-actions button {
+        width: 100%;
+    }
+
+    .approval-page {
+        padding: 0 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px 22px;
+    }
+}

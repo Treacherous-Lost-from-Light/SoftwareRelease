@@ -1,38 +1,63 @@
 ﻿@page
 @model SoftwareReleaseVersion.Pages.Account.ManageUsersModel
 
-<h2>Account Management</h2>
+<main class="manage-users-page">
 
-@if (!string.IsNullOrEmpty(Model.SuccessMessage))
-{
-    <p style="color:green">@Model.SuccessMessage</p>
-}
-
-<div asp-validation-summary="All" style="color:red"></div>
-
-<form method="post" asp-page-handler="Create">
-
-    <div>
-        <label>Email</label>
-        <input asp-for="Email" type="email" required />
+    <div class="account-header">
+        <h1>Account Management</h1>
     </div>
 
-    <div>
-        <label>Password</label>
-        <input asp-for="Password" type="password" required />
-    </div>
+    <section class="account-panel">
 
-    <div>
-        <label>Role</label>
-        <select asp-for="SelectedRole" required>
-            <option value="">Select a role</option>
+        <div class="account-panel-header">
+            <h2>Create New Account</h2>
+            <p>Enter the account details below.</p>
+        </div>
 
-            @foreach (var role in Model.Roles){
-                <option value="@role">@role</option>
-            }
-        </select>
-    </div>
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="account-success">
+                <span>✓</span>
+                @Model.SuccessMessage
+            </div>
+        }
 
-    <button type="submit">Create Account</button>
+        <div asp-validation-summary="All" class="account-validation"></div>
 
-</form>
+        <form method="post" asp-page-handler="Create" class="account-form">
+
+            <div class="account-field">
+                <label asp-for="Email">Email Address</label>
+                <input asp-for="Email"
+                       type="email"
+                       placeholder="Enter email address"
+                       required />
+            </div>
+
+            <div class="account-field">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password"
+                       type="password"
+                       placeholder="Create a password"
+                       required />
+            </div>
+
+            <div class="account-field">
+                <label asp-for="SelectedRole">Account Role</label>
+                <select asp-for="SelectedRole" required>
+                    @foreach (var role in Model.Roles)
+                    {
+                        <option value="@role">@role</option>
+                    }
+                </select>
+            </div>
+
+            <div class="account-actions">
+                <button type="submit">Create Account</button>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>

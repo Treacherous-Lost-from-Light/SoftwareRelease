@@ -13,120 +13,237 @@
     <p class="release-subtitle"> Henlo.</p>
 </div>
 
+    @*Release Registration*@
     @if (Model.EditingReleaseId == null && canEdit)
     {
-        <section class="panel">
-            <h2>Register New Release</h2>
-            <form method="post" class="release-form">
-                <input type="text" placeholder="Enter release version" 
-                asp-for="Input.Version" />
+        <details class="panel add-release-panel"
+                 open="@(!ViewData.ModelState.IsValid ? "open" : null)">
 
-                <textarea placeholder="Enter release description" 
-                asp-for="Input.Description"></textarea>
+            <summary class="add-release-toggle">
+                <span>+ Add New Release</span>
+                <span class="toggle-hint"></span>
+            </summary>
 
-                <button type="submit">Register Release</button>
-            </form>
-        </section>
+            <div class="add-release-content">
+                <form method="post" class="release-form">
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+                            <label asp-for="Input.Version">Release Version</label>
+                            <input asp-for="Input.Version"
+                                   type="text"
+                                   placeholder="e.g. 1.0" />
+                        </div>
+
+                        <div class="form-field full-width">
+                            <label asp-for="Input.Description">Description</label>
+                            <textarea asp-for="Input.Description"
+                                      placeholder="Describe this release..."></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit">Register Release</button>
+                    </div>
+
+                </form>
+            </div>
+
+        </details>
     }
     @if (Model.EditingReleaseId != null && canEdit)
     {
         <section class="panel">
             <h2>Edit Release</h2>
 
-            <form method="post" asp-page-handler="Edit">
+            <form method="post" asp-page-handler="Edit" class="release-form">
 
                 <input type="hidden" name="id"
                        value="@Model.EditingReleaseId" />
 
-                <input asp-for="Input.Version"
-                       placeholder="Release version" />
+                <div class="form-grid">
 
-                <textarea asp-for="Input.Description"
-                          placeholder="Release description"></textarea>
+                    <div class="form-field">
+                        <label asp-for="Input.Version">Release Version</label>
+                        <input asp-for="Input.Version"
+                               placeholder="e.g. 1.0" />
+                    </div>
 
-                <input asp-for="Input.ReleaseDate"
-                       type="date" />
-                 <div>
-                    <label asp-for="Input.Status">Release Status</label>
-                    <select asp-for="Input.Status">
-                        <option value="In Development">In Development</option>
-                        <option value="Testing">Testing</option>
-                        <option value="Released">Released</option>
-                    </select>
-                </div> 
+                    <div class="form-field">
+                        <label asp-for="Input.ReleaseDate">Release Date</label>
+                        <input asp-for="Input.ReleaseDate"
+                               type="date" />
+                    </div>
 
-                <button type="submit">Save Changes</button>
+                    <div class="form-field full-width">
+                        <label asp-for="Input.Description">Description</label>
+                        <textarea asp-for="Input.Description"
+                                  placeholder="Describe this release..."></textarea>
+                    </div>
 
-                <a asp-page="/Release">Cancel</a>
+                    <div class="form-field">
+                        <label asp-for="Input.Status">Release Status</label>
+                        <select asp-for="Input.Status">
+                            <option value="In Development">In Development</option>
+                            <option value="Testing">Testing</option>
+                            <option value="Released">Released</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Save Changes</button>
+                    <a asp-page="/Release" class="cancel-link">Cancel</a>
+                </div>
+
             </form>
         </section>
     }
-    <section class="panel">
-    <h2>Registered Release</h2>
+    <section class="panel releases-panel">
 
-    <form method="get" class="search-form">
-    <input type="text" placeholder="Search release..."
-          asp-for="SearchTerm" />
-    <button type="submit">Search</button>
-    <a asp-page="/Release">Clear</a>
-</form>
-    
-  <div class="table-wrapper">
-     <table class="release-table">
-         <thead>
-                 <tr>
-                    <th>Version</th>
-                    <th>Description</th>
-                    <th>Status</th>
-                    <th>Release Date</th>
-                    <th>Approved</th>
-                    <th>Deployment Status</th>
-                    @if(isAdmin){
-                        <th>Delete</th>
+        <div class="table-heading">
+            <div>
+                <h2>Registered Releases</h2>
+                <p>Manage and monitor your software releases.</p>
+            </div>
+
+            <span class="release-count">
+                @Model.Releases.Count() Releases
+            </span>
+        </div>
+
+        <form method="get" class="search-form release-search">
+            <input type="text"
+                   placeholder="Search releases..."
+                   asp-for="SearchTerm" />
+
+            <button type="submit">Search</button>
+
+            <a asp-page="/Release">Clear</a>
+        </form>
+
+        <div class="table-wrapper">
+            <table class="release-table">
+
+                <thead>
+                    <tr>
+                        <th>Version</th>
+                        <th>Description</th>
+                        <th>Release Status</th>
+                        <th>Release Date</th>
+                        <th>Approval</th>
+                        <th>Deployment</th>
+
+                        @if (isAdmin)
+                        {
+                            <th>Delete</th>
+                        }
+
+                        <th>History</th>
+
+                        @if (canEdit)
+                        {
+                            <th>Edit</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var release in Model.Releases)
+                    {
+                        <tr>
+                            <td>
+                                <span class="version-label">
+                                    @($"v{release.Version}")
+                                </span>
+                            </td>
+
+                            <td class="description-cell">
+                                <div class="description-text" title="@release.Description">
+                                    @release.Description
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="status-badge"
+                                      data-status="@release.Status">
+                                    @release.Status
+                                </span>
+                            </td>
+
+                            <td class="date-cell">
+                                @release.ReleaseDate.ToString("MMM dd, yyyy")
+                            </td>
+
+                            <td>
+                                <span class="status-badge"
+                                      data-status="@release.ApprovalStatus">
+                                    @release.ApprovalStatus
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status-badge"
+                                      data-status="@release.DeploymentStatus">
+                                    @release.DeploymentStatus
+                                </span>
+                            </td>
+
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <form method="post">
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@release.Id" />
+
+                                        <button type="submit"
+                                                asp-page-handler="DeleteRelease"
+                                                class="table-action delete-action">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            }
+
+                            <td>
+                                <a asp-page-handler="History"
+                                   asp-route-id="@release.Id"
+                                   class="table-action history-action">
+                                    History
+                                </a>
+                            </td>
+
+                            @if (canEdit)
+                            {
+                                <td>
+                                    <a asp-page-handler="Edit"
+                                       asp-route-id="@release.Id"
+                                       class="table-action edit-action">
+                                        Edit
+                                    </a>
+                                </td>
+                            }
+                        </tr>
                     }
-                    <th>History</th>
-                    @if(canEdit){
-                        <th>Edit</th>
-                    }
-                 </tr>
-         </thead>
-         <tbody>
-             @foreach (var release in Model.Releases)
-               {
-                <tr>
-                    <td>@release.Version</td>
-                    <td>@release.Description</td>
-                    <td>@release.Status</td>
-                    <td>@release.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
-                    <td>@release.ApprovalStatus</td>
-                    <td>@release.DeploymentStatus</td>
-                    @if (isAdmin) {
-                     <td>
-                       <form method="post">
-                         <input type="hidden" name="id" value="@release.Id" />
-                         <button type="submit" asp-page-handler="DeleteRelease"
-                         class="delete-button">Delete</button>
-                       </form>
-                     </td>
-                       }
-                     <td>
-                        <a asp-page-handler="History" asp-route-id="@release.Id">
-                          View History
-                        </a>
-                     </td>
-                      @if (canEdit){
-                      <td>
-                        <a asp-page-handler="Edit" asp-route-id="@release.Id">
-                          Edit
-                         </a>
-                      </td>
-                       }
-                </tr>
-                }
-          </tbody>
-  </table>
-  </div>
-</section>
+                </tbody>
+
+            </table>
+        </div>
+
+        @if (!Model.Releases.Any())
+        {
+            <div class="empty-releases">
+                <div class="empty-icon">◇</div>
+                <h3>No releases found</h3>
+                <p>Try another search or register a new release.</p>
+            </div>
+        }
+
+    </section>
     
 @if (Model.SelectedReleaseId != null)
 {
@@ -162,7 +279,11 @@
              {
               <tr>
                  <td>@rh.Version</td>
-                 <td>@rh.Description</td>
+                 <td class="description-cell">
+                   <div class="description-text" title="@rh.Description">
+                     @rh.Description
+                   </div>
+                 </td>
                  <td>@rh.Status</td>
                  <td>@rh.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
                  <td>@rh.ApprovalStatus</td>

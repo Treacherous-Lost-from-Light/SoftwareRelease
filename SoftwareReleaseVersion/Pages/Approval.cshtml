@@ -1,53 +1,146 @@
 ﻿@page
 @model SoftwareReleaseVersion.Pages.ApprovalModel
 
-<h1>Release Approval</h1>
+<main class="approval-page">
 
-<table>
-    <thead>
-        <tr>
-            <th>Version</th>
-            <th>Description</th>
-            <th>Release Date</th>
-            <th>Approval Status</th>
-            <th>Approval Date</th>
-            <th>Deployment Status</th>
-        </tr>
-    </thead>
+    <div class="approval-header">
+        <h1>Release Approval</h1>
+    </div>
 
-    <tbody>
-        @foreach (var release in Model.Releases)
+    <section class="panel approval-panel">
+
+        <div class="table-heading">
+            <div>
+                <h2>Pending Release Reviews</h2>
+            </div>
+
+            <span class="release-count">
+                @Model.Releases.Count() Releases
+            </span>
+        </div>
+
+        @if (!Model.Releases.Any())
         {
-            <tr>
-                <td>@release.Version</td>
-                <td>@release.Description</td>
-                <td>@release.ReleaseDate.ToShortDateString()</td>
-                <td>@release.ApprovalStatus</td>
-                <td>
-                    @(release.ApprovalDate?.ToString("MM-dd-yyyy hh:mm tt") ?? "Not yet reviewed")
-                </td>
-                <td>@release.DeploymentStatus</td>
-                <td>
-                    <form method="post" asp-page-handler="Approve" 
-                    asp-route-id="@release.Id" >
-                        <button type="submit" class="btn btn-primary">Approve</button>
-                    </form>
-                </td>
-                <td>
-                    <form method="post" asp-page-handler="Reject" 
-                    asp-route-id="@release.Id" >
-                        <button type="submit" class="btn btn-danger">Reject</button>
-                    </form>
-                </td>
-                <td>
-                    @if(release.ApprovalStatus == "Approved"){
-                       <form method="post" asp-page-handler="Deploy" 
-                       asp-route-id="@release.Id">
-                           <button type="submit" class="btn btn-success">Deploy</button>
-                       </form>
-                    }
-                </td>
-            </tr>
+            <div class="empty-releases">
+                <div class="empty-icon">◇</div>
+                <h3>No releases available</h3>
+                <p>There are currently no releases to review.</p>
+            </div>
         }
-    </tbody>
-</table>
+        else
+        {
+            <div class="table-wrapper">
+                <table class="release-table approval-table">
+                    <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>Description</th>
+                            <th>Release Date</th>
+                            <th>Approval Status</th>
+                            <th>Approval Date</th>
+                            <th>Deployment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var release in Model.Releases)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="version-label">
+                                        @($"v{release.Version}")
+                                    </span>
+                                </td>
+
+                                <td class="description-cell">
+                                    <div class="description-text" title="@release.Description">
+                                        @release.Description
+                                    </div>
+                                </td>
+
+                                <td class="date-cell">
+                                    @release.ReleaseDate.ToString("MMM dd, yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="status-badge"
+                                          data-status="@release.ApprovalStatus">
+                                        @release.ApprovalStatus
+                                    </span>
+                                </td>
+
+                                <td class="date-cell">
+                                    @(release.ApprovalDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "Not yet reviewed")
+                                </td>
+
+                                <td>
+                                    <span class="status-badge"
+                                          data-status="@release.DeploymentStatus">
+                                        @release.DeploymentStatus
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="approval-actions">
+
+                                        @if (release.ApprovalStatus == "Pending")
+                                        {
+                                            <form method="post"
+                                                  asp-page-handler="Approve"
+                                                  asp-route-id="@release.Id">
+                                                <button type="submit"
+                                                        class="table-action approve-action">
+                                                    Approve
+                                                </button>
+                                            </form>
+
+                                            <form method="post"
+                                                  asp-page-handler="Reject"
+                                                  asp-route-id="@release.Id">
+                                                <button type="submit"
+                                                        class="table-action delete-action">
+                                                    Reject
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (release.ApprovalStatus == "Approved"
+                                             && release.DeploymentStatus != "Deployed")
+                                        {
+                                            <form method="post"
+                                                  asp-page-handler="Deploy"
+                                                  asp-route-id="@release.Id">
+                                                <button type="submit"
+                                                        class="table-action deploy-action">
+                                                    Deploy
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (release.ApprovalStatus == "Rejected")
+                                        {
+                                            <span class="action-unavailable">
+                                                Rejected
+                                            </span>
+                                        }
+
+                                        @if (release.DeploymentStatus == "Deployed")
+                                        {
+                                            <span class="action-complete">
+                                                ✓ Deployed
+                                            </span>
+                                        }
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </section>
+
+</main>
