@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using SoftwareReleaseVersion.Data;
 using SoftwareReleaseVersion.Models;
 using SoftwareReleaseVersion.ViewModels;
 
 namespace SoftwareReleaseVersion.Pages
 {
+    [Authorize(Roles = "Administrator, Developer, ReleaseManager")]
     public class ReleaseModel : PageModel
     {
         private readonly AppDbContext _context;
@@ -46,6 +47,11 @@ namespace SoftwareReleaseVersion.Pages
 
         //Create
         public async Task<IActionResult> OnPostAsync() {
+
+            if (!User.IsInRole("Administrator") && 
+                !User.IsInRole("Developer"))
+                return Forbid();
+
             if (!ModelState.IsValid){
                 await LoadReleasesAsync();
                 return Page();
@@ -107,6 +113,9 @@ namespace SoftwareReleaseVersion.Pages
         }
 
         public async Task<IActionResult> OnGetEditAsync(int id) {
+            if (!User.IsInRole("Administrator") &&
+               !User.IsInRole("Developer"))
+                return Forbid();
             var release = await _context.Releases.FindAsync(id);
 
             if (release == null)
@@ -127,9 +136,10 @@ namespace SoftwareReleaseVersion.Pages
 
 
         //Update
-
         public async Task<IActionResult> OnPostEditAsync(int id) {
-          
+            if (!User.IsInRole("Administrator") &&
+               !User.IsInRole("Developer"))
+                return Forbid();
             if (!ModelState.IsValid){ 
               await LoadReleasesAsync(); 
               return Page(); 
@@ -158,6 +168,9 @@ namespace SoftwareReleaseVersion.Pages
         }
         public async Task<IActionResult> OnPostUpdateStatusAsync(int id, string status)
         {
+            if (!User.IsInRole("Administrator") &&
+               !User.IsInRole("Developer"))
+                return Forbid();
             var release = await _context.Releases.FindAsync(id);
 
             if (release == null)
@@ -180,6 +193,8 @@ namespace SoftwareReleaseVersion.Pages
         }
         //Delete
         public async Task<IActionResult> OnPostDeleteReleaseAsync(int id) {
+            if (!User.IsInRole("Administrator"))
+                return Forbid();
             var release = await _context.Releases.FindAsync(id);
 
             if(release == null)

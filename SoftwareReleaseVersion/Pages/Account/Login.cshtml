@@ -1,0 +1,27 @@
+﻿@page
+@model SoftwareReleaseVersion.Pages.Account.LoginModel
+
+<h2>Login</h2>
+
+<form method="post">
+
+    <div>
+        <label>Email</label>
+        <input asp-for="Email" type="email" required />
+    </div>
+
+    <div>
+        <label>Password</label>
+        <input asp-for="Password" type="password" required />
+    </div>
+
+    <div>
+        <input asp-for="RememberMe" type="checkbox" />
+        <label asp-for="RememberMe">Remember Me</label>
+    </div>
+
+    <p style="color:red">@Model.ErrorMessage</p>
+
+    <button type="submit">Login</button>
+
+</form>

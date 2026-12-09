@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SoftwareReleaseVersion.Data;
 using SoftwareReleaseVersion.Models;
 
 namespace SoftwareReleaseVersion.Pages
 {
+    [Authorize(Roles = "ReleaseManager")]
     public class ApprovalModel : PageModel
     {
         private readonly AppDbContext _context;
