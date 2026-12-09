@@ -143,9 +143,7 @@
                         }
 
                         <th>History</th>
-
-                        @if (canEdit)
-                        {
+                        @if (canEdit){
                             <th>Edit</th>
                         }
                     </tr>
@@ -179,10 +177,21 @@
                             </td>
 
                             <td>
-                                <span class="status-badge"
-                                      data-status="@release.ApprovalStatus">
-                                    @release.ApprovalStatus
-                                </span>
+                                @if (release.ApprovalStatus == "Rejected"
+                                    && User.IsInRole("Developer")){
+                                    <form method="post"
+                                          asp-page-handler="RequestApproval"
+                                          asp-route-id="@release.Id">
+                                        <button type="submit" class="table-action approve-action">
+                                            Request Again
+                                        </button>
+                                    </form>
+                                }
+                                else{
+                                    <span class="status-badge @release.ApprovalStatus.ToLower()">
+                                        @release.ApprovalStatus
+                                    </span>
+                                }
                             </td>
 
                             <td>
@@ -213,12 +222,11 @@
                                 <a asp-page-handler="History"
                                    asp-route-id="@release.Id"
                                    class="table-action history-action">
-                                    History
+                                    View
                                 </a>
                             </td>
 
-                            @if (canEdit)
-                            {
+                            @if (canEdit){
                                 <td>
                                     <a asp-page-handler="Edit"
                                        asp-route-id="@release.Id"
@@ -247,17 +255,20 @@
     
 @if (Model.SelectedReleaseId != null)
 {
-  <section class="history-panel">
-    <h2>Release History</h2>
+ <section class="history-panel">
+       <div class="history-header">
+            <h2>Release History</h2>
+            <a asp-page="/Release" class="history-cancel">
+              ✕ Close History
+             </a>
+        </div>
 
        <form method="get" class="search-form"
-        asp-page-handler="History">
-            
+        asp-page-handler="History">    
           <input type="hidden" name="handler" value="History" />
           <input type="hidden" name="id" value="@Model.SelectedReleaseId" />
           <input type="text" placeholder="Search history..." asp-for="SearchHistory" />
           <button type="submit">Search</button>
-
           <a asp-page-handler="History" asp-route-id="@Model.SelectedReleaseId">Clear</a>
         </form>
 

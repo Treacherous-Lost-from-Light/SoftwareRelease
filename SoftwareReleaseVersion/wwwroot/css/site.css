@@ -1,7 +1,5 @@
 
-/* =========================================
-   1. THEME & GLOBAL
-========================================= */
+/* 1. THEME & GLOBAL */
 
 :root {
     --bg: #171A21;
@@ -77,9 +75,7 @@ input[type="submit"] {
         outline-offset: 3px;
     }
 
-/* =========================================
-   2. GLOBAL FORM CONTROLS
-========================================= */
+/* 2. GLOBAL FORM CONTROLS */
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
 textarea,
@@ -127,9 +123,7 @@ input[type="radio"] {
     accent-color: var(--accent);
 }
 
-/* =========================================
-   3. NAVIGATION & FOOTER
-========================================= */
+/* 3. NAVIGATION & FOOTER */
 
 .navbar {
     padding: 14px 0;
@@ -190,9 +184,7 @@ footer {
             color: var(--accent-hover) !important;
         }
 
-/* =========================================
-   4. SHARED PAGE HEADERS & PANELS
-========================================= */
+/* 4. SHARED PAGE HEADERS & PANELS */
 
 .release-page,
 .manage-users-page,
@@ -251,9 +243,7 @@ footer {
     border-left: 3px solid var(--accent);
 }
 
-/* =========================================
-   5. RELEASE FORMS & SEARCH
-========================================= */
+/* 5. RELEASE FORMS & SEARCH */
 
 .release-form {
     display: flex;
@@ -340,9 +330,7 @@ footer {
             color: var(--accent);
         }
 
-/* =========================================
-   6. ADD RELEASE TOGGLE
-========================================= */
+/* 6. ADD RELEASE TOGGLE */
 
 .add-release-panel {
     max-width: 100%;
@@ -387,9 +375,7 @@ footer {
     border-top: 1px solid var(--border);
 }
 
-/* =========================================
-   7. TABLES & STATUS BADGES
-========================================= */
+/* 7. TABLES & STATUS BADGES */
 
 .table-wrapper {
     overflow-x: auto;
@@ -505,9 +491,7 @@ footer {
         color: var(--danger);
     }
 
-/* =========================================
-   8. TABLE ACTIONS & EMPTY STATES
-========================================= */
+/* 8. TABLE ACTIONS & EMPTY STATES */
 
 .table-action {
     display: inline-block;
@@ -579,9 +563,7 @@ footer {
     font-size: .9rem;
 }
 
-/* =========================================
-   9. REGISTERED RELEASES TABLE HEADER
-========================================= */
+/* 9. REGISTERED RELEASES TABLE HEADER */
 
 .releases-panel,
 .approval-panel {
@@ -624,9 +606,7 @@ footer {
         max-width: 320px;
     }
 
-/* =========================================
-   10. ACCOUNT MANAGEMENT
-========================================= */
+/* 10. ACCOUNT MANAGEMENT */
 
 .account-panel {
     max-width: 650px;
@@ -702,9 +682,7 @@ footer {
         padding-left: 20px;
     }
 
-/* =========================================
-   11. LOGIN PAGE
-========================================= */
+/* 11. LOGIN PAGE */
 
 .login-page {
     display: flex;
@@ -782,9 +760,7 @@ footer {
     font-size: 14px;
 }
 
-/* =========================================
-   12. APPROVAL PAGE
-========================================= */
+/* 12. APPROVAL PAGE */
 
 .approval-table {
     min-width: 950px;
@@ -812,9 +788,7 @@ footer {
     font-weight: 600;
 }
 
-/* =========================================
-   13. RESPONSIVE DESIGN
-========================================= */
+/* 13. RESPONSIVE DESIGN */
 
 @media (max-width: 768px) {
     .release-page,
@@ -866,3 +840,32 @@ footer {
         padding: 28px 22px;
     }
 }
+/* History Header */
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+    .history-header h2 {
+        margin: 0;
+    }
+
+.history-cancel {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: .85rem;
+    white-space: nowrap;
+    transition: all .2s ease;
+}
+
+    .history-cancel:hover {
+        border-color: var(--danger);
+        background: rgba(240, 120, 120, .10);
+        color: var(--danger);
+        text-decoration: none;
+    }

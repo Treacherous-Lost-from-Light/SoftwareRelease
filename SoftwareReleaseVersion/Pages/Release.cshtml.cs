@@ -162,12 +162,29 @@ namespace SoftwareReleaseVersion.Pages
                 existingRelease.Description = Input.Description;
                 existingRelease.ReleaseDate = Input.ReleaseDate;
                 existingRelease.Status = Input.Status;
-                existingRelease.ApprovalStatus = "Pending";
-                existingRelease.DeploymentStatus = "Not Deployed";
                 await _context.SaveChangesAsync();
 
             }
 
+            return RedirectToPage("/Release");
+        }
+
+        public async Task<IActionResult> OnPostRequestApprovalAsync(int id)
+        {
+            if (!User.IsInRole("Developer"))
+                return Forbid();
+            var release = await _context.Releases.FindAsync(id);
+            if (release == null)
+                return NotFound();
+            if (release.ApprovalStatus != "Rejected")
+                return RedirectToPage("/Release");
+
+            RecordHistory(release);
+
+            release.ApprovalStatus = "Pending";
+            release.ApprovalDate = null;
+
+            await _context.SaveChangesAsync();
             return RedirectToPage("/Release");
         }
         //Delete
