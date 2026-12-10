@@ -1,0 +1,70 @@
+/* Review Changes panel (only applies to the Approval page) */
+
+.review-current {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.review-muted {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.review-subheading {
+    margin: 22px 0 12px;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.review-field {
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.value-old {
+    color: var(--danger);
+    text-decoration: line-through;
+    word-break: break-word;
+}
+
+.value-new {
+    color: var(--accent);
+    word-break: break-word;
+}
+
+.change-log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .change-log li {
+        padding: 12px 0 12px 16px;
+        border-left: 2px solid var(--border);
+    }
+
+.change-date {
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.change-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: .9rem;
+}
+
+.change-arrow {
+    color: var(--muted);
+}
+
+.review-decision {
+    margin-top: 22px;
+}

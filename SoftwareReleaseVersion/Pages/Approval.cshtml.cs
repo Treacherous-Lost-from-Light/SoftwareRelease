@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SoftwareReleaseVersion.Data;
 using SoftwareReleaseVersion.Models;
+using SoftwareReleaseVersion.ViewModels;
 
 namespace SoftwareReleaseVersion.Pages
 {
@@ -13,6 +14,12 @@ namespace SoftwareReleaseVersion.Pages
         private readonly AppDbContext _context;
 
         public List<Release> Releases { get; set; } = new();
+
+        //Review changes
+        public Release? ReviewRelease { get; set; }
+        public List<FieldChange> ChangesSinceLastReview { get; set; } = new();
+        public DateTime? LastReviewedAt { get; set; }
+        public List<ChangeEntry> ChangeLog { get; set; } = new();
 
         public ApprovalModel(AppDbContext context){
             _context = context;
@@ -35,6 +42,27 @@ namespace SoftwareReleaseVersion.Pages
 
         public async Task OnGetAsync(){
             Releases = await _context.Releases.ToListAsync();
+        }
+
+        //Read: show what changed in a release so the manager can check it before approving
+        public async Task<IActionResult> OnGetReviewAsync(int id)
+        {
+            ReviewRelease = await _context.Releases.FindAsync(id);
+            if (ReviewRelease == null)
+                return NotFound();
+
+            Releases = await _context.Releases.ToListAsync();
+
+            var histories = await _context.ReleaseHistories
+                .Where(rh => rh.ReleaseId == id)
+                .ToListAsync();
+
+            ChangesSinceLastReview = ReleaseChangeTracker.GetChangesSinceLastReview(
+                ReviewRelease, histories, out var lastReviewedAt);
+            LastReviewedAt = lastReviewedAt;
+            ChangeLog = ReleaseChangeTracker.GetChangeLog(ReviewRelease, histories);
+
+            return Page();
         }
 
         //Update
