@@ -5,6 +5,7 @@
         //Release information
         public int Id { get; set; }
         public int ReleaseId { get; set; }
+        public string ProjectName { get; set; } = string.Empty;
         public string Version { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;

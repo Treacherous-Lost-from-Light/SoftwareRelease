@@ -6,6 +6,9 @@ namespace SoftwareReleaseVersion.Models
         {
             public int Id { get; set; }
             [Required]
+            [StringLength(100)]
+            public string ProjectName { get; set; } = string.Empty;
+            [Required]
             public string Version { get; set; } = string.Empty;
             [Required]
             public string Description { get; set; } = string.Empty;

@@ -36,6 +36,7 @@ namespace SoftwareReleaseVersion.Pages
             _context.ReleaseHistories.Add(new ReleaseHistory
             {
                 ReleaseId = release.Id,
+                ProjectName = release.ProjectName,
                 Version = release.Version,
                 Description = release.Description,
                 Status = release.Status,
@@ -65,7 +66,7 @@ namespace SoftwareReleaseVersion.Pages
                 Version = Input.Version,
                 Description = Input.Description,
                 ReleaseDate = Input.ReleaseDate,
-               
+                ProjectName = Input.ProjectName
             };
 
             _context.Releases.Add(release);
@@ -82,8 +83,10 @@ namespace SoftwareReleaseVersion.Pages
 
             if (!string.IsNullOrEmpty(SearchTerm))
             {
-                query = query.Where(r => r.Version.Contains(SearchTerm) ||
-                r.Description.Contains(SearchTerm) 
+                query = query.Where(r => 
+                r.Version.Contains(SearchTerm) ||
+                r.Description.Contains(SearchTerm) ||
+                r.ProjectName.Contains(SearchTerm)
                 );
             }
             Releases = await query.ToListAsync();
@@ -136,7 +139,8 @@ namespace SoftwareReleaseVersion.Pages
             {
                 Version = release.Version,
                 Description = release.Description,
-                ReleaseDate = release.ReleaseDate
+                ReleaseDate = release.ReleaseDate,
+                ProjectName = release.ProjectName
             };
 
             EditingReleaseId = id;
@@ -163,6 +167,7 @@ namespace SoftwareReleaseVersion.Pages
                 return NotFound();
 
             bool hasChanges =
+                existingRelease.ProjectName != Input.ProjectName ||
                 existingRelease.Version != Input.Version ||
                 existingRelease.Description != Input.Description ||
                 existingRelease.ReleaseDate != Input.ReleaseDate ||
@@ -170,6 +175,7 @@ namespace SoftwareReleaseVersion.Pages
 
             if (hasChanges){
                 RecordHistory(existingRelease);
+                existingRelease.ProjectName = Input.ProjectName.Trim();
                 existingRelease.Version = Input.Version;
                 existingRelease.Description = Input.Description;
                 existingRelease.ReleaseDate = Input.ReleaseDate;

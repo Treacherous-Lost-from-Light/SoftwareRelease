@@ -30,6 +30,7 @@ namespace SoftwareReleaseVersion.Pages
             {
                 //Release information
                 ReleaseId = release.Id,
+                ProjectName = release.ProjectName,
                 Version = release.Version,
                 Description = release.Description,
                 Status = release.Status,
@@ -109,7 +110,7 @@ namespace SoftwareReleaseVersion.Pages
 
             Release.ApprovalStatus = "Rejected";
             Release.ApprovalDate = DateTime.Now;
-            Release.ApprovedBy = null;
+            Release.ApprovedBy = "None";
 
             if (Release.DeploymentStatus == "Deployed")
                 Release.DeploymentStatus = "Not Deployed";
@@ -123,7 +124,7 @@ namespace SoftwareReleaseVersion.Pages
             var Release = await _context.Releases.FindAsync(id);
             if (Release == null)
                 return NotFound();
-            else if(Release.DeploymentStatus == "Deployed" ||
+            if(Release.DeploymentStatus == "Deployed" ||
                     Release.ApprovalStatus != "Approved")
                return RedirectToPage("/Approval");
             RecordHistory(Release, "Deployed");
