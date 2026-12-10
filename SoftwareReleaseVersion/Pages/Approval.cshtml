@@ -84,6 +84,12 @@
                                 <td>
                                     <div class="approval-actions">
 
+                                        <a asp-page-handler="Review"
+                                           asp-route-id="@release.Id"
+                                           class="table-action history-action">
+                                            Review Changes
+                                        </a>
+
                                         @if (release.ApprovalStatus == "Pending")
                                         {
                                             <form method="post"
@@ -142,5 +148,101 @@
         }
 
     </section>
+
+    @*Review Changes panel: what changed in the release before approval*@
+    @if (Model.ReviewRelease != null)
+    {
+        var review = Model.ReviewRelease;
+
+        <section class="history-panel review-panel">
+            <div class="history-header">
+                <h2>Changes in @($"v{review.Version}")</h2>
+                <a asp-page="/Approval" class="history-cancel">
+                    ✕ Close Review
+                </a>
+            </div>
+
+            <div class="review-current">
+                <span class="status-badge" data-status="@review.Status">@review.Status</span>
+                <span class="status-badge" data-status="@review.ApprovalStatus">@review.ApprovalStatus</span>
+                <span class="status-badge" data-status="@review.DeploymentStatus">@review.DeploymentStatus</span>
+                <span class="review-muted">Release date: @review.ReleaseDate.ToString("MMM dd, yyyy")</span>
+            </div>
+
+            <h3 class="review-subheading">
+                @(Model.LastReviewedAt != null
+                    ? $"Changes since last review ({Model.LastReviewedAt.Value:MMM dd, yyyy hh:mm tt})"
+                    : "Changes since it was registered")
+            </h3>
+
+            @if (!Model.ChangesSinceLastReview.Any())
+            {
+                <p class="review-muted">No changes.</p>
+            }
+            else
+            {
+                <div class="table-wrapper">
+                    <table class="release-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Before</th>
+                                <th>Now</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var change in Model.ChangesSinceLastReview)
+                            {
+                                <tr>
+                                    <td class="review-field">@change.Field</td>
+                                    <td><span class="value-old">@change.OldValue</span></td>
+                                    <td><span class="value-new">@change.NewValue</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <h3 class="review-subheading">Full change log</h3>
+
+            @if (!Model.ChangeLog.Any())
+            {
+                <p class="review-muted">This release has not been changed since it was registered.</p>
+            }
+            else
+            {
+                <ul class="change-log">
+                    @foreach (var entry in Model.ChangeLog)
+                    {
+                        <li>
+                            <div class="change-date">@entry.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")</div>
+                            @foreach (var change in entry.Changes)
+                            {
+                                <div class="change-line">
+                                    <span class="review-field">@change.Field:</span>
+                                    <span class="value-old">@change.OldValue</span>
+                                    <span class="change-arrow">→</span>
+                                    <span class="value-new">@change.NewValue</span>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (review.ApprovalStatus == "Pending")
+            {
+                <div class="approval-actions review-decision">
+                    <form method="post" asp-page-handler="Approve" asp-route-id="@review.Id">
+                        <button type="submit" class="table-action approve-action">Approve</button>
+                    </form>
+                    <form method="post" asp-page-handler="Reject" asp-route-id="@review.Id">
+                        <button type="submit" class="table-action delete-action">Reject</button>
+                    </form>
+                </div>
+            }
+        </section>
+    }
 
 </main>
