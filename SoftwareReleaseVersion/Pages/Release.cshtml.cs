@@ -30,6 +30,8 @@ namespace SoftwareReleaseVersion.Pages
             _context = context;
         }
 
+        //Records the changes made to a release
+        // and saves them to the ReleaseHistories table
         public void RecordHistory(Release release){
             _context.ReleaseHistories.Add(new ReleaseHistory
             {
@@ -45,7 +47,9 @@ namespace SoftwareReleaseVersion.Pages
             });
         }
 
-        //Create
+        //CREATE
+        //Default post method.
+        //Creates a new release and saves it to the database.
         public async Task<IActionResult> OnPostAsync() {
 
             if (!User.IsInRole("Administrator") && 
@@ -69,7 +73,9 @@ namespace SoftwareReleaseVersion.Pages
             await _context.SaveChangesAsync();  
             return RedirectToPage("/Release");
         }
-        //Read
+
+        //READ
+        //Read data from the database then convert it to list.
         public async Task LoadReleasesAsync()
         {
             IQueryable<Release> query = _context.Releases;
@@ -82,23 +88,25 @@ namespace SoftwareReleaseVersion.Pages
             }
             Releases = await query.ToListAsync();
         }
+        //Default Get method.
+        //Forwarding method to load the releases from the database.
         public async Task OnGetAsync()
         {
             await LoadReleasesAsync();
         }
+
+        //Load the release history of a specific release
+        // and convert it to list.
         public async Task<IActionResult> OnGetHistoryAsync(int id) {
 
             var release = await _context.Releases.FindAsync(id);
-
             if (release == null)
                 return NotFound();
 
             SelectedReleaseId = id;
-
             Releases = await _context.Releases.ToListAsync();
 
             IQueryable<ReleaseHistory> query = _context.ReleaseHistories;
-
             query = query.Where(rh => rh.ReleaseId == id);
 
             if (!string.IsNullOrEmpty(SearchHistory)) 
@@ -112,6 +120,9 @@ namespace SoftwareReleaseVersion.Pages
             return Page();
         }
 
+
+        //Reads the data of specific release
+        //and populate the input model with it for editing.
         public async Task<IActionResult> OnGetEditAsync(int id) {
             if (!User.IsInRole("Administrator") &&
                !User.IsInRole("Developer"))
@@ -135,7 +146,9 @@ namespace SoftwareReleaseVersion.Pages
         }
 
 
-        //Update
+        //UPDATE
+        //Updates the data of a specific release
+        //and saves it to the database.
         public async Task<IActionResult> OnPostEditAsync(int id) {
             if (!User.IsInRole("Administrator") &&
                !User.IsInRole("Developer"))
@@ -155,20 +168,25 @@ namespace SoftwareReleaseVersion.Pages
                 existingRelease.ReleaseDate != Input.ReleaseDate ||
                 existingRelease.Status != Input.Status;
 
-            if (hasChanges)
-            {
+            if (hasChanges){
                 RecordHistory(existingRelease);
                 existingRelease.Version = Input.Version;
                 existingRelease.Description = Input.Description;
                 existingRelease.ReleaseDate = Input.ReleaseDate;
                 existingRelease.Status = Input.Status;
-                await _context.SaveChangesAsync();
 
+                // Reset approval and deployment status if the release is modified
+                if (existingRelease.ApprovalStatus == "Approved")
+                    ChangeApprovalStatusIntoPending(existingRelease);
+
+                await _context.SaveChangesAsync();
             }
 
             return RedirectToPage("/Release");
         }
 
+        //Request approval for a rejected release
+        //and change its status to pending.
         public async Task<IActionResult> OnPostRequestApprovalAsync(int id)
         {
             if (!User.IsInRole("Developer"))
@@ -180,14 +198,12 @@ namespace SoftwareReleaseVersion.Pages
                 return RedirectToPage("/Release");
 
             RecordHistory(release);
-
-            release.ApprovalStatus = "Pending";
-            release.ApprovalDate = null;
+            ChangeApprovalStatusIntoPending(release);
 
             await _context.SaveChangesAsync();
             return RedirectToPage("/Release");
         }
-        //Delete
+        //DELETE
         public async Task<IActionResult> OnPostDeleteReleaseAsync(int id) {
             if (!User.IsInRole("Administrator"))
                 return Forbid();
@@ -200,6 +216,14 @@ namespace SoftwareReleaseVersion.Pages
 
             await _context.SaveChangesAsync();
             return RedirectToPage("/Release");
+        }
+
+        //HELPERS
+        private void ChangeApprovalStatusIntoPending(Release release)
+        {
+            release.ApprovalStatus = "Pending";
+            release.ApprovalDate = null;
+            release.DeploymentStatus = "Not Deployed";
         }
     }
 }

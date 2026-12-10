@@ -24,27 +24,36 @@ namespace SoftwareReleaseVersion.Pages
         public ApprovalModel(AppDbContext context){
             _context = context;
         }
-        public void RecordHistory(Release release)
+        public void RecordHistory(Release release, string actionType, string? comment = null)
         {
             _context.ReleaseHistories.Add(new ReleaseHistory
             {
+                //Release information
                 ReleaseId = release.Id,
                 Version = release.Version,
                 Description = release.Description,
                 Status = release.Status,
                 ReleaseDate = release.ReleaseDate,
-                ChangedAt = DateTime.Now,
+
+                //History information
                 ApprovalStatus = release.ApprovalStatus,
                 ApprovalDate = release.ApprovalDate,
-                DeploymentStatus = release.DeploymentStatus
+                DeploymentStatus = release.DeploymentStatus,
+
+                //Action information
+                ChangedAt = DateTime.Now,
+                ActionType = actionType,
+                Comment = comment,
+                ChangedBy = User.Identity?.Name ?? "Unknown"
             });
         }
 
+        //READ
         public async Task OnGetAsync(){
             Releases = await _context.Releases.ToListAsync();
         }
 
-        //Read: show what changed in a release so the manager can check it before approving
+        //Show what changed in a release so the manager can check it before approving
         public async Task<IActionResult> OnGetReviewAsync(int id)
         {
             ReviewRelease = await _context.Releases.FindAsync(id);
@@ -65,42 +74,85 @@ namespace SoftwareReleaseVersion.Pages
             return Page();
         }
 
-        //Update
-        public async Task<IActionResult> OnPostApproveAsync(int id) { 
+        //UPDATE
+        //Approve a release
+        public async Task<IActionResult> OnPostApproveAsync(int id, string? comment) { 
             var Release = await _context.Releases.FindAsync(id);
             if (Release == null)
                 return NotFound();
-            else if(Release.ApprovalStatus == "Approved")
+            else if(Release.ApprovalStatus == "Approved" ||
+                Release.DeploymentStatus == "Deployed")
                 return RedirectToPage("/Approval");
-            RecordHistory(Release);
+
+            RecordHistory(Release, "Approval", comment);
+
             Release.ApprovalStatus = "Approved";
             Release.ApprovalDate = DateTime.Now;
             await _context.SaveChangesAsync();
             return RedirectToPage("/Approval");
         }
-        public async Task<IActionResult> OnPostRejectAsync(int id)
+
+        //Reject a release
+        public async Task<IActionResult> OnPostRejectAsync(int id, string? comment)
         {
             var Release = await _context.Releases.FindAsync(id);
             if (Release == null)
                 return NotFound();
             else if (Release.ApprovalStatus == "Rejected")
                 return RedirectToPage("/Approval");
-            RecordHistory(Release);
+
+            if (string.IsNullOrWhiteSpace(comment)){
+                TempData["ActionError"] = "Please tell us why you are rejecting this release.";
+                return RedirectToPage("/Approval");
+            }
+            RecordHistory(Release, "Rejected", comment);
+
             Release.ApprovalStatus = "Rejected";
+            Release.ApprovalDate = DateTime.Now;
+            Release.ApprovedBy = null;
+
             if (Release.DeploymentStatus == "Deployed")
                 Release.DeploymentStatus = "Not Deployed";
-            Release.ApprovalDate = DateTime.Now;
+
             await _context.SaveChangesAsync();
             return RedirectToPage("/Approval");
         }
+
+
         public async Task<IActionResult> OnPostDeployAsync(int id) {
             var Release = await _context.Releases.FindAsync(id);
             if (Release == null)
                 return NotFound();
-            else if(Release.DeploymentStatus == "Deployed")
+            else if(Release.DeploymentStatus == "Deployed" ||
+                    Release.ApprovalStatus != "Approved")
                return RedirectToPage("/Approval");
-            RecordHistory(Release);
+            RecordHistory(Release, "Deployed");
             Release.DeploymentStatus = "Deployed";
+            await _context.SaveChangesAsync();
+            return RedirectToPage("/Approval");
+        }
+
+        //Roll back a deployed release
+        public async Task<IActionResult> OnPostRollbackAsync(int id, string? comment)
+        {
+            var release = await _context.Releases.FindAsync(id);
+            if (release == null)
+                return NotFound();
+
+            // Only allow rollback if the release is currently deployed and approved
+            if (release.DeploymentStatus != "Deployed" ||
+                release.ApprovalStatus != "Approved")
+                return RedirectToPage("/Approval");
+
+            if (string.IsNullOrWhiteSpace(comment)){
+                TempData["ActionError"] = "Please provide a reason for rollback.";
+                return RedirectToPage("/Approval");
+            }
+
+            RecordHistory(release, "Rolled Back", comment);
+
+            release.DeploymentStatus = "Rolled Back";
+
             await _context.SaveChangesAsync();
             return RedirectToPage("/Approval");
         }

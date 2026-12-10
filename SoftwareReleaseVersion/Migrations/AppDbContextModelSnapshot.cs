@@ -235,6 +235,10 @@ namespace SoftwareReleaseVersion.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ApprovedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DeployedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -271,6 +275,10 @@ namespace SoftwareReleaseVersion.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("ApprovalDate")
                         .HasColumnType("datetime2");
 
@@ -280,6 +288,13 @@ namespace SoftwareReleaseVersion.Migrations
 
                     b.Property<DateTime>("ChangedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ChangedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DeploymentStatus")
                         .IsRequired()

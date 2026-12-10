@@ -7,6 +7,12 @@
         <h1>Release Approval</h1>
     </div>
 
+    @if (TempData["ActionError"] != null){
+        <p role="alert" class="review-muted">
+            @TempData["ActionError"]
+        </p>
+    }
+
     <section class="panel approval-panel">
 
         <div class="table-heading">
@@ -90,13 +96,19 @@
                                             Review Changes
                                         </a>
 
+                                        @*FOR APPROVAL AND REJECTION*@
                                         @if (release.ApprovalStatus == "Pending")
                                         {
                                             <form method="post"
                                                   asp-page-handler="Approve"
                                                   asp-route-id="@release.Id">
+
+                                                  <textarea name="comment"
+                                                      rows="2"
+                                                      placeholder="Optional approval reason"></textarea>
+
                                                 <button type="submit"
-                                                        class="table-action approve-action">
+                                                      class="table-action approve-action">
                                                     Approve
                                                 </button>
                                             </form>
@@ -104,6 +116,10 @@
                                             <form method="post"
                                                   asp-page-handler="Reject"
                                                   asp-route-id="@release.Id">
+                                                  <textarea name="comment"
+                                                      rows="2"
+                                                      placeholder="Why are you rejecting this release?"
+                                                      required></textarea>
                                                 <button type="submit"
                                                         class="table-action delete-action">
                                                     Reject
@@ -111,12 +127,18 @@
                                             </form>
                                         }
 
+                                        @*FOR DEPLOYMENT*@
                                         @if (release.ApprovalStatus == "Approved"
                                              && release.DeploymentStatus != "Deployed")
                                         {
                                             <form method="post"
                                                   asp-page-handler="Deploy"
                                                   asp-route-id="@release.Id">
+
+												<textarea name="comment"
+														  rows="2"
+														  placeholder="Optional deployment reason"></textarea>
+
                                                 <button type="submit"
                                                         class="table-action deploy-action">
                                                     Deploy
@@ -130,12 +152,24 @@
                                                 Rejected
                                             </span>
                                         }
-
+                                        @*FOR ROLLBACK*@
                                         @if (release.DeploymentStatus == "Deployed")
                                         {
-                                            <span class="action-complete">
-                                                ✓ Deployed
-                                            </span>
+                                            <form method="post" 
+                                                asp-page-handler="Rollback"
+                                            asp-route-id="@release.Id"
+                                            onsubmit="return confirm('Are you sure you want to rollback this release?');">
+
+												<textarea name="comment"
+														  rows="2"
+														  placeholder="Why are you rolling back this release?"
+                                                          required></textarea>
+
+                                                <button type="submit"
+                                                    class="table-action delete-action">
+                                                    Rollback
+                                                </button>
+                                            </form>
                                         }
 
                                     </div>
@@ -234,12 +268,36 @@
             @if (review.ApprovalStatus == "Pending")
             {
                 <div class="approval-actions review-decision">
-                    <form method="post" asp-page-handler="Approve" asp-route-id="@review.Id">
-                        <button type="submit" class="table-action approve-action">Approve</button>
-                    </form>
-                    <form method="post" asp-page-handler="Reject" asp-route-id="@review.Id">
-                        <button type="submit" class="table-action delete-action">Reject</button>
-                    </form>
+
+
+                        <form method="post"
+                              asp-page-handler="Approve"
+                              asp-route-id="@review.Id">
+
+                            <textarea name="comment"
+                                      rows="2"
+                                      placeholder="Optional approval comment..."></textarea>
+
+                            <button type="submit"
+                                    class="table-action approve-action">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form method="post"
+                              asp-page-handler="Reject"
+                              asp-route-id="@review.Id">
+
+                            <textarea name="comment"
+                                      rows="2"
+                                      placeholder="Why are you rejecting this release?"
+                                      required></textarea>
+
+                            <button type="submit"
+                                    class="table-action delete-action">
+                                Reject
+                            </button>
+                        </form>
                 </div>
             }
         </section>
