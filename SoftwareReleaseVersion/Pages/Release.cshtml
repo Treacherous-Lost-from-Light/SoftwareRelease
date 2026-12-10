@@ -13,7 +13,7 @@
     <p class="release-subtitle"> Henlo.</p>
 </div>
 
-    @*Release Registration*@
+    @*Release Registration Form*@
     @if (Model.EditingReleaseId == null && canEdit)
     {
         <details class="panel add-release-panel"
@@ -53,6 +53,8 @@
 
         </details>
     }
+    @*Release Editing Form*@
+
     @if (Model.EditingReleaseId != null && canEdit)
     {
         <section class="panel">
@@ -102,26 +104,24 @@
             </form>
         </section>
     }
+    @*Release Information Table*@
     <section class="panel releases-panel">
 
         <div class="table-heading">
             <div>
                 <h2>Registered Releases</h2>
-                <p>Manage and monitor your software releases.</p>
             </div>
-
             <span class="release-count">
                 @Model.Releases.Count() Releases
             </span>
         </div>
 
+        @*Release Information Search form*@
         <form method="get" class="search-form release-search">
             <input type="text"
                    placeholder="Search releases..."
                    asp-for="SearchTerm" />
-
             <button type="submit">Search</button>
-
             <a asp-page="/Release">Clear</a>
         </form>
 
@@ -136,15 +136,12 @@
                         <th>Release Date</th>
                         <th>Approval</th>
                         <th>Deployment</th>
-
-                        @if (isAdmin)
-                        {
-                            <th>Delete</th>
+                        @if (isAdmin){
+                          <th>Delete</th>
                         }
-
                         <th>History</th>
                         @if (canEdit){
-                            <th>Edit</th>
+                          <th>Edit</th>
                         }
                     </tr>
                 </thead>
@@ -252,7 +249,8 @@
         }
 
     </section>
-    
+
+@*Release History Table*@
 @if (Model.SelectedReleaseId != null)
 {
  <section class="history-panel">
@@ -263,6 +261,7 @@
              </a>
         </div>
 
+       @*Release History Search form*@
        <form method="get" class="search-form"
         asp-page-handler="History">    
           <input type="hidden" name="handler" value="History" />
