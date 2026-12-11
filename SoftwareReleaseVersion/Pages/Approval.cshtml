@@ -7,12 +7,14 @@
         <h1>Release Approval</h1>
     </div>
 
-    @if (TempData["ActionError"] != null){
+    @if (TempData["ActionError"] != null)
+    {
         <p role="alert" class="review-muted">
             @TempData["ActionError"]
         </p>
     }
 
+    @* 1. Pending Release Reviews *@
     <section class="panel approval-panel">
 
         <div class="table-heading">
@@ -21,7 +23,7 @@
             </div>
 
             <span class="release-count">
-                @Model.Releases.Count() Releases
+                @Model.Releases.Count Releases
             </span>
         </div>
 
@@ -60,7 +62,8 @@
                                 </td>
 
                                 <td class="description-cell">
-                                    <div class="description-text" title="@release.Description">
+                                    <div class="description-text"
+                                         title="@release.Description">
                                         @release.Description
                                     </div>
                                 </td>
@@ -77,7 +80,8 @@
                                 </td>
 
                                 <td class="date-cell">
-                                    @(release.ApprovalDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "Not yet reviewed")
+                                    @(release.ApprovalDate?.ToString("MMM dd, yyyy hh:mm tt")
+                                        ?? "Not yet reviewed")
                                 </td>
 
                                 <td>
@@ -88,91 +92,11 @@
                                 </td>
 
                                 <td>
-                                    <div class="approval-actions">
-
-                                        <a asp-page-handler="Review"
-                                           asp-route-id="@release.Id"
-                                           class="table-action history-action">
-                                            Review Changes
-                                        </a>
-
-                                        @*FOR APPROVAL AND REJECTION*@
-                                        @if (release.ApprovalStatus == "Pending")
-                                        {
-                                            <form method="post"
-                                                  asp-page-handler="Approve"
-                                                  asp-route-id="@release.Id">
-
-                                                  <textarea name="comment"
-                                                      rows="2"
-                                                      placeholder="Optional approval reason"></textarea>
-
-                                                <button type="submit"
-                                                      class="table-action approve-action">
-                                                    Approve
-                                                </button>
-                                            </form>
-
-                                            <form method="post"
-                                                  asp-page-handler="Reject"
-                                                  asp-route-id="@release.Id">
-                                                  <textarea name="comment"
-                                                      rows="2"
-                                                      placeholder="Why are you rejecting this release?"
-                                                      required></textarea>
-                                                <button type="submit"
-                                                        class="table-action delete-action">
-                                                    Reject
-                                                </button>
-                                            </form>
-                                        }
-
-                                        @*FOR DEPLOYMENT*@
-                                        @if (release.ApprovalStatus == "Approved"
-                                             && release.DeploymentStatus != "Deployed")
-                                        {
-                                            <form method="post"
-                                                  asp-page-handler="Deploy"
-                                                  asp-route-id="@release.Id">
-
-												<textarea name="comment"
-														  rows="2"
-														  placeholder="Optional deployment reason"></textarea>
-
-                                                <button type="submit"
-                                                        class="table-action deploy-action">
-                                                    Deploy
-                                                </button>
-                                            </form>
-                                        }
-
-                                        @if (release.ApprovalStatus == "Rejected")
-                                        {
-                                            <span class="action-unavailable">
-                                                Rejected
-                                            </span>
-                                        }
-                                        @*FOR ROLLBACK*@
-                                        @if (release.DeploymentStatus == "Deployed")
-                                        {
-                                            <form method="post" 
-                                                asp-page-handler="Rollback"
-                                            asp-route-id="@release.Id"
-                                            onsubmit="return confirm('Are you sure you want to rollback this release?');">
-
-												<textarea name="comment"
-														  rows="2"
-														  placeholder="Why are you rolling back this release?"
-                                                          required></textarea>
-
-                                                <button type="submit"
-                                                    class="table-action delete-action">
-                                                    Rollback
-                                                </button>
-                                            </form>
-                                        }
-
-                                    </div>
+                                    <a asp-page-handler="Review"
+                                       asp-route-id="@release.Id"
+                                       class="table-action history-action">
+                                        Review Changes
+                                    </a>
                                 </td>
                             </tr>
                         }
@@ -183,26 +107,233 @@
 
     </section>
 
-    @*Review Changes panel: what changed in the release before approval*@
+
+    @* 2. Approved Releases *@
+    <section class="panel approval-panel">
+
+        <div class="table-heading">
+            <div>
+                <h2>Approved Releases</h2>
+                <p class="review-muted">
+                    Releases ready for deployment.
+                </p>
+            </div>
+
+            <span class="release-count">
+                @Model.ApprovedReleases.Count Releases
+            </span>
+        </div>
+
+        @if (!Model.ApprovedReleases.Any())
+        {
+            <div class="empty-releases">
+                <div class="empty-icon">◇</div>
+                <h3>No approved releases</h3>
+                <p>Approved releases ready for deployment will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="release-table approval-table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Version</th>
+                            <th>Approved By</th>
+                            <th>Approval Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var release in Model.ApprovedReleases)
+                        {
+                            <tr>
+                                <td>@release.ProjectName</td>
+
+                                <td>
+                                    <span class="version-label">
+                                        @($"v{release.Version}")
+                                    </span>
+                                </td>
+
+                                <td>@release.ApprovedBy</td>
+
+                                <td class="date-cell">
+                                    @(release.ApprovalDate?.ToString("MMM dd, yyyy hh:mm tt")
+                                        ?? "N/A")
+                                </td>
+
+                                <td>
+                                    <a asp-page-handler="Review"
+                                       asp-route-id="@release.Id"
+                                       class="table-action history-action">
+                                        Review Changes
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </section>
+
+
+    @* 3. Currently Deployed Releases *@
+    <section class="panel approval-panel">
+
+        <div class="table-heading">
+            <div>
+                <h2>Currently Deployed Releases</h2>
+                <p class="review-muted">
+                    Active releases currently running in production.
+                </p>
+            </div>
+
+            <span class="release-count">
+                @Model.DeployedReleases.Count Releases
+            </span>
+        </div>
+
+        @if (!Model.DeployedReleases.Any())
+        {
+            <div class="empty-releases">
+                <div class="empty-icon">◇</div>
+                <h3>No active deployments</h3>
+                <p>Currently deployed releases will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="release-table approval-table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Version</th>
+                            <th>Deployed By</th>
+                            <th>Deployment Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var release in Model.DeployedReleases)
+                        {
+                            <tr>
+                                <td>@release.ProjectName</td>
+
+                                <td>
+                                    <span class="version-label">
+                                        v@release.Version
+                                    </span>
+                                </td>
+
+                                <td>@release.DeployedBy</td>
+
+                                <td>
+                                    <span class="status-badge"
+                                          data-status="@release.DeploymentStatus">
+                                        @release.DeploymentStatus
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-page-handler="Review"
+                                       asp-route-id="@release.Id"
+                                       class="table-action history-action">
+                                        Review / Rollback
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </section>
+
+
+    @* 4. Review Changes Workspace *@
     @if (Model.ReviewRelease != null)
     {
         var review = Model.ReviewRelease;
 
         <section class="history-panel review-panel">
+
             <div class="history-header">
                 <h2>Changes in @($"v{review.Version}")</h2>
+
                 <a asp-page="/Approval" class="history-cancel">
                     ✕ Close Review
                 </a>
             </div>
 
+            @* Current release statuses *@
             <div class="review-current">
-                <span class="status-badge" data-status="@review.Status">@review.Status</span>
-                <span class="status-badge" data-status="@review.ApprovalStatus">@review.ApprovalStatus</span>
-                <span class="status-badge" data-status="@review.DeploymentStatus">@review.DeploymentStatus</span>
-                <span class="review-muted">Release date: @review.ReleaseDate.ToString("MMM dd, yyyy")</span>
+                <span class="status-badge" data-status="@review.Status">
+                    @review.Status
+                </span>
+
+                <span class="status-badge" data-status="@review.ApprovalStatus">
+                    @review.ApprovalStatus
+                </span>
+
+                <span class="status-badge" data-status="@review.DeploymentStatus">
+                    @review.DeploymentStatus
+                </span>
             </div>
 
+
+            @* Release information *@
+            <div class="review-details">
+
+                <div>
+                    <span class="review-muted">Project</span>
+                    <strong>@review.ProjectName</strong>
+                </div>
+
+                <div>
+                    <span class="review-muted">Version</span>
+                    <strong>@($"v{review.Version}")</strong>
+                </div>
+
+                <div>
+                    <span class="review-muted">Release Date</span>
+                    <strong>@review.ReleaseDate.ToString("MMM dd, yyyy")</strong>
+                </div>
+
+                <div>
+                    <span class="review-muted">Approved By</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(review.ApprovedBy)
+                            ? "Not yet approved"
+                            : review.ApprovedBy)
+                    </strong>
+                </div>
+
+                <div>
+                    <span class="review-muted">Deployed By</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(review.DeployedBy)
+                            ? "Not yet deployed"
+                            : review.DeployedBy)
+                    </strong>
+                </div>
+
+            </div>
+
+
+            @* Current release description *@
+            <h3 class="review-subheading">Release Description</h3>
+            <p>@review.Description</p>
+
+
+            @* Changes since the previous review *@
             <h3 class="review-subheading">
                 @(Model.LastReviewedAt != null
                     ? $"Changes since last review ({Model.LastReviewedAt.Value:MMM dd, yyyy hh:mm tt})"
@@ -224,13 +355,18 @@
                                 <th>Now</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @foreach (var change in Model.ChangesSinceLastReview)
                             {
                                 <tr>
                                     <td class="review-field">@change.Field</td>
-                                    <td><span class="value-old">@change.OldValue</span></td>
-                                    <td><span class="value-new">@change.NewValue</span></td>
+                                    <td>
+                                        <span class="value-old">@change.OldValue</span>
+                                    </td>
+                                    <td>
+                                        <span class="value-new">@change.NewValue</span>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -238,11 +374,15 @@
                 </div>
             }
 
-            <h3 class="review-subheading">Full change log</h3>
+
+            @* Full release change log *@
+            <h3 class="review-subheading">Full Change Log</h3>
 
             @if (!Model.ChangeLog.Any())
             {
-                <p class="review-muted">This release has not been changed since it was registered.</p>
+                <p class="review-muted">
+                    This release has not been changed since it was registered.
+                </p>
             }
             else
             {
@@ -250,7 +390,10 @@
                     @foreach (var entry in Model.ChangeLog)
                     {
                         <li>
-                            <div class="change-date">@entry.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")</div>
+                            <div class="change-date">
+                                @entry.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")
+                            </div>
+
                             @foreach (var change in entry.Changes)
                             {
                                 <div class="change-line">
@@ -265,41 +408,118 @@
                 </ul>
             }
 
+
+            @* Manager actions *@
             @if (review.ApprovalStatus == "Pending")
             {
-                <div class="approval-actions review-decision">
+                <div class="review-decision">
+                    <h3 class="review-subheading">Manager's Decision</h3>
 
+                    <div class="decision-forms">
 
                         <form method="post"
                               asp-page-handler="Approve"
-                              asp-route-id="@review.Id">
+                              asp-route-id="@review.Id"
+                              class="decision-card">
+
+                            <label>Approval Comment</label>
 
                             <textarea name="comment"
-                                      rows="2"
-                                      placeholder="Optional approval comment..."></textarea>
+                                      rows="3"
+                                      placeholder="Optional feedback for the developer..."></textarea>
 
                             <button type="submit"
                                     class="table-action approve-action">
-                                Approve
+                                Approve Release
                             </button>
                         </form>
 
+
                         <form method="post"
                               asp-page-handler="Reject"
-                              asp-route-id="@review.Id">
+                              asp-route-id="@review.Id"
+                              class="decision-card">
+
+                            <label>Rejection Reason</label>
 
                             <textarea name="comment"
-                                      rows="2"
-                                      placeholder="Why are you rejecting this release?"
+                                      rows="3"
+                                      placeholder="Explain why this release is being rejected..."
                                       required></textarea>
 
                             <button type="submit"
                                     class="table-action delete-action">
-                                Reject
+                                Reject Release
                             </button>
                         </form>
+
+                    </div>
                 </div>
             }
+            else if (review.ApprovalStatus == "Approved"
+                     && review.DeploymentStatus != "Deployed")
+            {
+                <div class="review-decision deployment-decision">
+
+                    <h3 class="review-subheading">Deployment</h3>
+
+                    <p class="review-muted">
+                        This release has been approved and is ready for deployment.
+                        Review the changes above before proceeding.
+                    </p>
+
+                    <form method="post"
+                          asp-page-handler="Deploy"
+                          asp-route-id="@review.Id"
+                          class="deployment-form">
+
+                        <label>Deployment Notes</label>
+
+                        <textarea name="comment"
+                                  rows="3"
+                                  placeholder="Optional deployment notes..."></textarea>
+
+                        <button type="submit"
+                                class="table-action deploy-action">
+                            Deploy Release
+                        </button>
+                    </form>
+
+                </div>
+            }
+            else if (review.DeploymentStatus == "Deployed")
+            {
+                <div class="review-decision rollback-decision">
+
+                    <h3 class="review-subheading">Rollback Deployment</h3>
+
+                    <p class="review-muted">
+                        This release is currently deployed.
+                        Rolling it back will restore the previous eligible deployment,
+                        if one exists.
+                    </p>
+
+                    <form method="post"
+                          asp-page-handler="Rollback"
+                          asp-route-id="@review.Id"
+                          class="deployment-form">
+
+                        <label>Rollback Reason</label>
+
+                        <textarea name="comment"
+                                  rows="3"
+                                  placeholder="Explain why this release needs to be rolled back..."
+                                  required></textarea>
+
+                        <button type="submit"
+                                class="table-action delete-action">
+                            Rollback Release
+                        </button>
+                    </form>
+
+                </div>
+            }
+
         </section>
     }
 

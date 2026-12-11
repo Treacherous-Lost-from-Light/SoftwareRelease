@@ -869,3 +869,346 @@ footer {
         color: var(--danger);
         text-decoration: none;
     }
+.review-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    padding: 18px;
+    margin: 18px 0;
+    background: var(--surface, #202630);
+    border: 1px solid var(--border, #343b46);
+    border-radius: 12px;
+}
+
+    .review-details div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .review-details strong {
+        overflow-wrap: anywhere;
+    }
+
+.review-decisions {
+    display: grid;
+    gap: 16px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border, #343b46);
+}
+
+    .review-decisions form {
+        display: grid;
+        gap: 10px;
+        max-width: 520px;
+    }
+
+    .review-decisions textarea {
+        width: 100%;
+        resize: vertical;
+    }
+
+/* Manager decision area */
+.review-decision {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.decision-forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.decision-card,
+.deployment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+    .decision-card label,
+    .deployment-form label {
+        color: var(--text);
+        font-weight: 600;
+        font-size: .9rem;
+    }
+
+    .decision-card textarea,
+    .deployment-form textarea {
+        width: 100%;
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .decision-card button,
+    .deployment-form button {
+        align-self: flex-start;
+        min-width: 145px;
+    }
+
+.deployment-decision {
+    padding-bottom: 8px;
+}
+
+.deployment-form {
+    margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    .decision-forms {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Release History Cards */
+
+.release-history-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.history-entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.history-entry {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.history-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.history-entry-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.history-entry-date {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.history-entry-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+    .history-entry-meta > div {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .history-entry-meta span {
+        color: var(--muted);
+        font-size: .75rem;
+    }
+
+    .history-entry-meta strong {
+        font-size: .88rem;
+        overflow-wrap: anywhere;
+    }
+
+/* Action Labels */
+
+.history-action-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--surface-secondary);
+    color: var(--text);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+    .history-action-badge[data-action="Rejected"],
+    .history-action-badge[data-action="Rolled Back"] {
+        color: #ff8585;
+        background: rgba(220, 70, 70, .12);
+    }
+
+    .history-action-badge[data-action="Approved"],
+    .history-action-badge[data-action="Deployed"],
+    .history-action-badge[data-action="Restored"] {
+        color: #83dcc0;
+        background: rgba(131, 220, 192, .12);
+    }
+
+/* Comment Panel */
+
+.history-comment {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface-secondary);
+}
+
+.history-comment-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: .9rem;
+}
+
+.history-comment p {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.history-comment-empty {
+    border-left-color: var(--border);
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 750px) {
+    .history-entry-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .history-entry {
+        padding: 14px;
+    }
+
+    .history-entry-meta {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .history-entry-header {
+        flex-direction: column;
+    }
+}
+
+/* Expandable History Changes */
+
+.history-changes {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    .history-changes summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 16px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: .88rem;
+        list-style: none;
+    }
+    .history-changes summary {
+        list-style: none;
+    }
+
+        .history-changes summary::marker {
+            content: "";
+        }
+
+        .history-changes summary::after {
+            content: "+";
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin-left: auto;
+        }
+
+    .history-changes[open] summary::after {
+        content: "−";
+    }
+
+    .history-changes summary:hover {
+        background: var(--surface-secondary);
+    }
+
+.history-changes-count {
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 400;
+}
+
+.history-changes-content {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.history-change-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.history-change-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .history-change-item strong {
+        font-size: .85rem;
+    }
+
+.history-change-values {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+    font-size: .85rem;
+}
+
+    .history-change-values .value-old,
+    .history-change-values .value-new {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .history-change-values .value-old {
+        color: #ff8585;
+    }
+
+    .history-change-values .value-new {
+        color: var(--accent);
+    }
+
+    .history-change-values .change-arrow {
+        color: var(--muted);
+    }
+

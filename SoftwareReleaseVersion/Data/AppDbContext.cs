@@ -9,6 +9,7 @@ namespace SoftwareReleaseVersion.Data
     {
         public DbSet<Release> Releases { get; set; }
         public DbSet<ReleaseHistory> ReleaseHistories { get; set; }
+        public DbSet<DeploymentHistory> DeploymentHistories { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options)
            : base(options)
         {

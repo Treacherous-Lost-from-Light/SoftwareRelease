@@ -68,3 +68,462 @@
 .review-decision {
     margin-top: 22px;
 }
+
+
+/* =========================================
+   APPROVAL PAGE - DASHBOARD LAYOUT
+   ========================================= */
+
+.approval-page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    padding-bottom: 40px;
+}
+
+.approval-header {
+    margin-bottom: 2px;
+}
+
+    .approval-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+/* Release table panels */
+
+.approval-page .approval-panel {
+    padding: 24px;
+    border-radius: 14px;
+}
+
+.approval-page .table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+    .approval-page .table-heading h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .approval-page .table-heading p {
+        margin: 6px 0 0;
+    }
+
+.approval-page .release-count {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+/* Table */
+
+.approval-page .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 9px;
+}
+
+.approval-page .approval-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .approval-page .approval-table th {
+        padding: 13px 15px;
+        color: var(--muted);
+        font-size: .76rem;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .approval-page .approval-table td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+        font-size: .9rem;
+    }
+
+    .approval-page .approval-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .approval-page .approval-table tbody tr {
+        transition: background .18s ease;
+    }
+
+        .approval-page .approval-table tbody tr:hover {
+            background: rgba(131, 220, 192, .035);
+        }
+
+.approval-page .description-cell {
+    min-width: 180px;
+    max-width: 300px;
+}
+
+.approval-page .description-text {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+}
+
+.approval-page .date-cell {
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+/* Table action links and buttons */
+
+.approval-page .table-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: .83rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .18s ease;
+    white-space: nowrap;
+}
+
+.approval-page .history-action {
+    color: var(--accent);
+    background: rgba(131, 220, 192, .08);
+    border-color: rgba(131, 220, 192, .2);
+}
+
+    .approval-page .history-action:hover {
+        background: rgba(131, 220, 192, .16);
+    }
+
+.approval-page .approve-action {
+    color: #fff;
+    background: #287a5c;
+}
+
+    .approval-page .approve-action:hover {
+        background: #32936f;
+    }
+
+.approval-page .delete-action {
+    color: #fff;
+    background: #a8424b;
+}
+
+    .approval-page .delete-action:hover {
+        background: #c4515b;
+    }
+
+.approval-page .deploy-action {
+    color: #14231e;
+    background: var(--accent);
+}
+
+    .approval-page .deploy-action:hover {
+        filter: brightness(1.08);
+    }
+
+/* Status badges */
+
+.approval-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: .76rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+    .approval-page .status-badge[data-status="Pending"] {
+        color: #e8bd65;
+        background: rgba(232, 189, 101, .09);
+        border-color: rgba(232, 189, 101, .22);
+    }
+
+    .approval-page .status-badge[data-status="Approved"] {
+        color: #83dcc0;
+        background: rgba(131, 220, 192, .09);
+        border-color: rgba(131, 220, 192, .22);
+    }
+
+    .approval-page .status-badge[data-status="Rejected"] {
+        color: #e58b91;
+        background: rgba(229, 139, 145, .09);
+        border-color: rgba(229, 139, 145, .22);
+    }
+
+    .approval-page .status-badge[data-status="Deployed"] {
+        color: #83dcc0;
+        background: rgba(131, 220, 192, .09);
+        border-color: rgba(131, 220, 192, .22);
+    }
+
+/* Empty table states */
+
+.approval-page .empty-releases {
+    padding: 42px 20px;
+    text-align: center;
+}
+
+.approval-page .empty-icon {
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 2rem;
+}
+
+.approval-page .empty-releases h3 {
+    margin: 0 0 7px;
+    font-size: 1rem;
+}
+
+.approval-page .empty-releases p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+/* =========================================
+   REVIEW WORKSPACE
+   ========================================= */
+
+.approval-page .review-panel {
+    padding: 26px;
+    border-radius: 14px;
+    border: 1px solid rgba(131, 220, 192, .25);
+    border-top: 3px solid var(--accent);
+}
+
+.approval-page .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+    .approval-page .history-header h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 750;
+    }
+
+.approval-page .history-cancel {
+    color: var(--muted);
+    font-size: .85rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .approval-page .history-cancel:hover {
+        color: var(--text);
+    }
+
+/* Release information */
+
+.approval-page .review-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .02);
+}
+
+    .approval-page .review-details > div {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .approval-page .review-details strong {
+        overflow-wrap: anywhere;
+        font-size: .9rem;
+        font-weight: 650;
+    }
+
+/* Change comparison */
+
+.approval-page .review-panel .release-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .approval-page .review-panel .release-table th,
+    .approval-page .review-panel .release-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        font-size: .88rem;
+    }
+
+    .approval-page .review-panel .release-table th {
+        color: var(--muted);
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+/* Change history timeline */
+
+.approval-page .change-log {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 14px;
+}
+
+    .approval-page .change-log li {
+        position: relative;
+        padding: 12px 16px 14px 20px;
+        border-left: 2px solid var(--border);
+        background: rgba(255, 255, 255, .015);
+    }
+
+        .approval-page .change-log li:last-child {
+            border-left-color: var(--accent);
+        }
+
+.approval-page .change-line {
+    margin-top: 5px;
+}
+
+/* =========================================
+   APPROVE / REJECT / DEPLOY FORMS
+   ========================================= */
+
+.approval-page .review-decision {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.approval-page .decision-forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.approval-page .decision-card,
+.approval-page .deployment-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .02);
+}
+
+    .approval-page .decision-card label,
+    .approval-page .deployment-form label {
+        color: var(--text);
+        font-size: .88rem;
+        font-weight: 650;
+    }
+
+    .approval-page .decision-card textarea,
+    .approval-page .deployment-form textarea {
+        display: block;
+        width: 100%;
+        min-height: 90px;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, .15);
+        color: var(--text);
+        font: inherit;
+        font-size: .88rem;
+        resize: vertical;
+        outline: none;
+        transition: border-color .18s ease;
+    }
+
+        .approval-page .decision-card textarea:focus,
+        .approval-page .deployment-form textarea:focus {
+            border-color: var(--accent);
+        }
+
+    .approval-page .decision-card button,
+    .approval-page .deployment-form button {
+        align-self: flex-start;
+        min-width: 145px;
+    }
+
+.approval-page .deployment-form {
+    margin-top: 16px;
+    max-width: 650px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 800px) {
+    .approval-page .review-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .approval-page {
+        gap: 18px;
+    }
+
+        .approval-page .approval-panel,
+        .approval-page .review-panel {
+            padding: 16px;
+        }
+
+        .approval-page .table-heading {
+            align-items: flex-start;
+        }
+
+        .approval-page .decision-forms {
+            grid-template-columns: 1fr;
+        }
+
+        .approval-page .review-details {
+            grid-template-columns: 1fr;
+        }
+
+        .approval-page .history-header {
+            align-items: flex-start;
+        }
+}
+/* Rollback section */
+
+.approval-page .rollback-decision {
+    border-top-color: rgba(229, 139, 145, .35);
+}
+
+    .approval-page .rollback-decision .review-subheading {
+        color: #e58b91;
+    }

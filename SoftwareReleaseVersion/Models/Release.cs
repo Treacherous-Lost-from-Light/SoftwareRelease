@@ -18,7 +18,7 @@ namespace SoftwareReleaseVersion.Models
             public DateTime ReleaseDate { get; set; } = DateTime.Today;
 
             //For approval
-            public string ApprovalStatus { get; set; } = "Pending";
+            public string ApprovalStatus { get; set; } = "Not Requested";
             public DateTime? ApprovalDate { get; set; }
             public string ApprovedBy { get; set; } = string.Empty;
 

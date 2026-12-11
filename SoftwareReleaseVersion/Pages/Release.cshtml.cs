@@ -23,6 +23,7 @@ namespace SoftwareReleaseVersion.Pages
         [BindProperty(SupportsGet = true)]
         public string? SearchHistory { get; set; }
         public int? SelectedReleaseId { get; set; }
+        public Dictionary<int, List<FieldChange>> HistoryChanges { get; set; } = new();
 
         public List<ReleaseHistory> ReleaseHistories { get; set; } = new();
         public ReleaseModel(AppDbContext context)
@@ -32,7 +33,7 @@ namespace SoftwareReleaseVersion.Pages
 
         //Records the changes made to a release
         // and saves them to the ReleaseHistories table
-        public void RecordHistory(Release release){
+        public void RecordHistory(Release release, string actionType, string? comment = null){
             _context.ReleaseHistories.Add(new ReleaseHistory
             {
                 ReleaseId = release.Id,
@@ -41,10 +42,15 @@ namespace SoftwareReleaseVersion.Pages
                 Description = release.Description,
                 Status = release.Status,
                 ReleaseDate = release.ReleaseDate,
+
                 ChangedAt = DateTime.Now,
                 ApprovalStatus = release.ApprovalStatus,
                 ApprovalDate = release.ApprovalDate,
-                DeploymentStatus = release.DeploymentStatus
+                DeploymentStatus = release.DeploymentStatus,
+
+                ActionType = actionType,
+                Comment = comment,
+                ChangedBy = User.Identity?.Name ?? "Unknown"
             });
         }
 
@@ -112,14 +118,27 @@ namespace SoftwareReleaseVersion.Pages
             IQueryable<ReleaseHistory> query = _context.ReleaseHistories;
             query = query.Where(rh => rh.ReleaseId == id);
 
-            if (!string.IsNullOrEmpty(SearchHistory)) 
+            if (!string.IsNullOrEmpty(SearchHistory))
             {
-                query = query.Where(rh => 
-                rh.Version.Contains(SearchHistory) || 
-                rh.Description.Contains(SearchHistory));
+                query = query.Where(rh =>
+                    rh.Version.Contains(SearchHistory) ||
+                    rh.Description.Contains(SearchHistory) ||
+                    rh.ActionType.Contains(SearchHistory) ||
+                    (rh.Comment != null && rh.Comment.Contains(SearchHistory)) ||
+                    rh.ChangedBy.Contains(SearchHistory));
             }
 
-            ReleaseHistories = await query.ToListAsync();
+            query = query.OrderByDescending(rh => rh.ChangedAt);
+
+            ReleaseHistories = await query
+            .OrderByDescending(rh => rh.ChangedAt)
+            .ThenByDescending(rh => rh.Id)
+            .ToListAsync();
+
+            HistoryChanges = ReleaseChangeTracker.GetChangesByHistory(
+                release,
+                ReleaseHistories);
+
             return Page();
         }
 
@@ -165,7 +184,13 @@ namespace SoftwareReleaseVersion.Pages
             var existingRelease = await _context.Releases.FindAsync(id);
             if (existingRelease == null)
                 return NotFound();
+            if (existingRelease.DeploymentStatus == "Deployed")
+            {
+                TempData["ActionError"] =
+                    "A deployed release cannot be edited.";
 
+                return RedirectToPage("/Release");
+            }
             bool hasChanges =
                 existingRelease.ProjectName != Input.ProjectName ||
                 existingRelease.Version != Input.Version ||
@@ -174,39 +199,49 @@ namespace SoftwareReleaseVersion.Pages
                 existingRelease.Status != Input.Status;
 
             if (hasChanges){
-                RecordHistory(existingRelease);
+                RecordHistory(existingRelease, "Edited");
                 existingRelease.ProjectName = Input.ProjectName.Trim();
                 existingRelease.Version = Input.Version;
                 existingRelease.Description = Input.Description;
                 existingRelease.ReleaseDate = Input.ReleaseDate;
                 existingRelease.Status = Input.Status;
 
-                // Reset approval and deployment status if the release is modified
-                if (existingRelease.ApprovalStatus == "Approved")
-                    ChangeApprovalStatusIntoPending(existingRelease);
-
+                // Reset approval status if the release is modified.
+                // The developer must request another review.
+                ChangeApprovalStatusIntoNotRequested(existingRelease);
                 await _context.SaveChangesAsync();
             }
 
             return RedirectToPage("/Release");
         }
 
-        //Request approval for a rejected release
+        //Request approval for a release
         //and change its status to pending.
         public async Task<IActionResult> OnPostRequestApprovalAsync(int id)
         {
             if (!User.IsInRole("Developer"))
                 return Forbid();
+
             var release = await _context.Releases.FindAsync(id);
+
             if (release == null)
                 return NotFound();
-            if (release.ApprovalStatus != "Rejected")
+
+            // Only allow requests for releases that haven't been submitted
+            // or releases that were previously rejected.
+            if (release.ApprovalStatus != "Not Requested" &&
+                release.ApprovalStatus != "Rejected")
                 return RedirectToPage("/Release");
 
-            RecordHistory(release);
+            // Prevent changes to an already deployed release.
+            if (release.DeploymentStatus == "Deployed")
+                return RedirectToPage("/Release");
+
+            RecordHistory(release, "Approval Requested");
             ChangeApprovalStatusIntoPending(release);
 
             await _context.SaveChangesAsync();
+
             return RedirectToPage("/Release");
         }
         //DELETE
@@ -229,7 +264,13 @@ namespace SoftwareReleaseVersion.Pages
         {
             release.ApprovalStatus = "Pending";
             release.ApprovalDate = null;
-            release.DeploymentStatus = "Not Deployed";
+            release.ApprovedBy = string.Empty;
+        }
+
+        private void ChangeApprovalStatusIntoNotRequested(Release release){
+            release.ApprovalStatus = "Not Requested";
+            release.ApprovalDate = null;
+            release.ApprovedBy = string.Empty;
         }
     }
 }

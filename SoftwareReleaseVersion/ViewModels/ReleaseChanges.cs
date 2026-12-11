@@ -104,6 +104,30 @@ namespace SoftwareReleaseVersion.ViewModels
             return log;
         }
 
+        // Gets the changes associated with each individual history record.
+        public static Dictionary<int, List<FieldChange>> GetChangesByHistory(
+            Release release,
+            IEnumerable<ReleaseHistory> histories)
+        {
+            var orderedHistories = histories
+                .OrderBy(h => h.ChangedAt)
+                .ThenBy(h => h.Id)
+                .ToList();
+
+            var states = States(release, orderedHistories);
+
+            var result = new Dictionary<int, List<FieldChange>>();
+
+            for (int i = 0; i < orderedHistories.Count; i++)
+            {
+                result[orderedHistories[i].Id] =
+                    Compare(states[i], states[i + 1]);
+            }
+
+            return result;
+        }
+
+
         // Summary of what is different now compared with right after the last approve/reject.
         // If the release was never reviewed, compares with how it was first registered.
         // lastReviewedAt is null when the release has never been approved or rejected.

@@ -28,7 +28,15 @@
                 <form method="post" class="release-form">
 
                     <div class="form-grid">
-
+                        <div class="form-field">
+                            <label asp-for="Input.ProjectName">Project Name</label>
+                            <input asp-for="Input.ProjectName"
+                                   type="text"
+                                   placeholder="e.g. Candy Winter"
+                                   maxlength="100" />
+                            <span asp-validation-for="Input.ProjectName"
+                                  class="text-danger"></span>
+                        </div>
                         <div class="form-field">
                             <label asp-for="Input.Version">Release Version</label>
                             <input asp-for="Input.Version"
@@ -66,7 +74,15 @@
                        value="@Model.EditingReleaseId" />
 
                 <div class="form-grid">
-
+                    <div class="form-field">
+                        <label asp-for="Input.ProjectName">Project Name</label>
+                        <input asp-for="Input.ProjectName"
+                               type="text"
+                               placeholder="e.g. Hello Software"
+                               maxlength="100" />
+                        <span asp-validation-for="Input.ProjectName"
+                              class="text-danger"></span>
+                    </div>
                     <div class="form-field">
                         <label asp-for="Input.Version">Release Version</label>
                         <input asp-for="Input.Version"
@@ -130,6 +146,7 @@
 
                 <thead>
                     <tr>
+                        <th>Project Name</th>
                         <th>Version</th>
                         <th>Description</th>
                         <th>Release Status</th>
@@ -150,47 +167,52 @@
                     @foreach (var release in Model.Releases)
                     {
                         <tr>
+							<td>
+                                <strong>@release.ProjectName</strong>
+                            </td>
                             <td>
                                 <span class="version-label">
                                     @($"v{release.Version}")
                                 </span>
                             </td>
-
                             <td class="description-cell">
                                 <div class="description-text" title="@release.Description">
                                     @release.Description
                                 </div>
                             </td>
-
                             <td>
                                 <span class="status-badge"
                                       data-status="@release.Status">
                                     @release.Status
                                 </span>
                             </td>
-
                             <td class="date-cell">
                                 @release.ReleaseDate.ToString("MMM dd, yyyy")
                             </td>
 
+                            @*REQUEST FOR APPROVAL*@
                             <td>
-                                @if (release.ApprovalStatus == "Rejected"
-                                    && User.IsInRole("Developer")){
+                                @if (User.IsInRole("Developer") &&
+                                    (release.ApprovalStatus == "Not Requested" ||
+                                     release.ApprovalStatus == "Rejected")){
                                     <form method="post"
                                           asp-page-handler="RequestApproval"
                                           asp-route-id="@release.Id">
+
                                         <button type="submit" class="table-action approve-action">
-                                            Request Again
+                                            @(release.ApprovalStatus == "Rejected"
+                                                ? "Request Again"
+                                                : "Request Review")
                                         </button>
                                     </form>
                                 }
                                 else{
-                                    <span class="status-badge @release.ApprovalStatus.ToLower()">
+                                    <span class="status-badge"
+                                          data-status="@release.ApprovalStatus">
                                         @release.ApprovalStatus
                                     </span>
                                 }
                             </td>
-
                             <td>
                                 <span class="status-badge"
                                       data-status="@release.DeploymentStatus">
@@ -250,62 +272,201 @@
 
     </section>
 
-@*Release History Table*@
-@if (Model.SelectedReleaseId != null)
-{
- <section class="history-panel">
-       <div class="history-header">
-            <h2>Release History</h2>
-            <a asp-page="/Release" class="history-cancel">
-              ✕ Close History
-             </a>
-        </div>
 
-       @*Release History Search form*@
-       <form method="get" class="search-form"
-        asp-page-handler="History">    
-          <input type="hidden" name="handler" value="History" />
-          <input type="hidden" name="id" value="@Model.SelectedReleaseId" />
-          <input type="text" placeholder="Search history..." asp-for="SearchHistory" />
-          <button type="submit">Search</button>
-          <a asp-page-handler="History" asp-route-id="@Model.SelectedReleaseId">Clear</a>
-        </form>
+    @* Release History *@
+    @if (Model.SelectedReleaseId != null)
+    {
+        <section class="history-panel release-history-panel">
 
-      <div class="table-wrapper">
-        <table class="release-table">
-           <thead>
-             <tr>
-               <th>Version</th>
-               <th>Description</th>
-               <th>Status</th>
-               <th>Release Date</th>
-               <th>Approval Status</th>
-               <th>deployment Status</th>
-               <th>Updated At</th>
-            </tr>
-           </thead>
-           <tbody>
-             @foreach (var rh in Model.ReleaseHistories)
-             {
-              <tr>
-                 <td>@rh.Version</td>
-                 <td class="description-cell">
-                   <div class="description-text" title="@rh.Description">
-                     @rh.Description
-                   </div>
-                 </td>
-                 <td>@rh.Status</td>
-                 <td>@rh.ReleaseDate.ToString("MMM dd, yyyy hh:mm tt")</td>
-                 <td>@rh.ApprovalStatus</td>
-                 <td>@rh.DeploymentStatus</td>
-                 <td>@rh.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")</td>
-              </tr>
+            <div class="history-header">
+                <h2>Release History</h2>
+
+                <a asp-page="/Release" class="history-cancel">
+                    ✕ Close History
+                </a>
+            </div>
+
+            @* History Search *@
+            <form method="get"
+                  class="search-form"
+                  asp-page-handler="History">
+
+                <input type="hidden"
+                       name="handler"
+                       value="History" />
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.SelectedReleaseId" />
+
+                <input type="text"
+                       placeholder="Search history, comments, or actions..."
+                       asp-for="SearchHistory" />
+
+                <button type="submit">Search</button>
+
+                <a asp-page-handler="History"
+                   asp-route-id="@Model.SelectedReleaseId">
+                    Clear
+                </a>
+            </form>
+
+            @if (!Model.ReleaseHistories.Any())
+            {
+                <div class="empty-releases">
+                    <div class="empty-icon">◇</div>
+                    <h3>No history found</h3>
+                    <p>No matching history entries were found.</p>
+                </div>
             }
-           </tbody>
-       </table>
-    </div>
-  </section>
-}
+            else
+            {
+                <div class="history-entry-list">
+
+                    @foreach (var rh in Model.ReleaseHistories)
+                    {
+                        <article class="history-entry">
+
+                            @* Event Header *@
+                            <div class="history-entry-header">
+
+                                <div class="history-entry-title">
+                                    <strong>@rh.ProjectName</strong>
+
+                                    <span class="version-label">
+                                        @($"v{rh.Version}")
+                                    </span>
+
+                                    <span class="history-action-badge"
+                                          data-action="@rh.ActionType">
+                                        @rh.ActionType
+                                    </span>
+                                </div>
+
+                                <span class="history-entry-date">
+                                    @rh.ChangedAt.ToString("MMM dd, yyyy hh:mm tt")
+                                </span>
+
+                            </div>
+
+                            @* Event Information *@
+                            <div class="history-entry-meta">
+
+                                <div>
+                                    <span>Changed By</span>
+                                    <strong>@rh.ChangedBy</strong>
+                                </div>
+
+                                <div>
+                                    <span>Release Status</span>
+                                    <strong>@rh.Status</strong>
+                                </div>
+
+                                <div>
+                                    <span>Approval Status</span>
+                                    <strong>@rh.ApprovalStatus</strong>
+                                </div>
+
+                                <div>
+                                    <span>Deployment Status</span>
+                                    <strong>@rh.DeploymentStatus</strong>
+                                </div>
+
+                            </div>
+
+                            @* Manager Feedback / Action Comment *@
+                            @if (!string.IsNullOrWhiteSpace(rh.Comment))
+                            {
+                                <div class="history-comment">
+
+                                    <div class="history-comment-heading">
+                                        <icon name="message-square" size="sm" />
+                                        <strong>
+                                            @(rh.ActionType == "Rejected"
+                                                ? "Rejection Reason"
+                                                : rh.ActionType == "Rolled Back"
+                                                    ? "Rollback Reason"
+                                                    : rh.ActionType == "Approved"
+                                                        ? "Manager's Feedback"
+                                                        : rh.ActionType == "Deployed"
+                                                            ? "Deployment Notes"
+                                                            : "Comment")
+                                        </strong>
+                                    </div>
+
+                                    <p>@rh.Comment</p>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="history-comment history-comment-empty">
+                                    <span>No comment was provided for this action.</span>
+                                </div>
+                            }
+                            @* Expandable Changes *@
+                            <details class="history-changes">
+
+                                <summary>
+                                    <span>View Changes</span>
+                                    <span class="history-changes-count">
+                                        @(Model.HistoryChanges.TryGetValue(rh.Id, out var changes)
+                                            ? $"{changes.Count} changes"
+                                            : "0 changes")
+                                    </span>
+                                </summary>
+
+                                <div class="history-changes-content">
+
+                                    @if (Model.HistoryChanges.TryGetValue(rh.Id, out var historyChanges)
+                                        && historyChanges.Any())
+                                    {
+                                        <div class="history-change-list">
+
+                                            @foreach (var change in historyChanges)
+                                            {
+                                                <div class="history-change-item">
+
+                                                    <strong>@change.Field</strong>
+
+                                                    <div class="history-change-values">
+                                                        <span class="value-old">
+                                                            @change.OldValue
+                                                        </span>
+
+                                                        <span class="change-arrow">→</span>
+
+                                                        <span class="value-new">
+                                                            @change.NewValue
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                            }
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="review-muted">
+                                            No recorded field changes for this event.
+                                        </p>
+                                    }
+
+                                </div>
+
+                            </details>
+
+                        </article>
+                    }
+
+                </div>
+            }
+
+        </section>
+    }
+
+
 
 
 </main>
